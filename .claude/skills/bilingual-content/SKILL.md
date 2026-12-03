@@ -10,7 +10,7 @@ Rules of record: [AGENTS.md](../../../AGENTS.md) **Project and content** and **S
 ## Every user-facing string
 
 - Shape: `{ "en": "...", "vi": "..." }` (both non-empty).
-- Vietnamese: natural phrasing, not word-for-word English; prefer terms from [plans/vi-glossary.json](../../../plans/vi-glossary.json) when the glossary defines them.
+- Vietnamese: natural phrasing, not word-for-word English. Follow [plans/vi-glossary.json](../../../plans/vi-glossary.json) term policy (`_meta.purpose`): **`keep: true`** → write the English term as-is in `vi`; **`vi`** → preferred Vietnamese rendering; **`avoid`** → do not use those literal renderings (audit flags them); **`note`** → usage hint only. Do not translate terms marked `keep`.
 - Facts: never invent metrics or external claims; mark unknowns **(uncertain)**.
 - Block types: only allowed types listed in root [README.md](../../../README.md) **Editing** section.
 - Heading `id`: per locale; preserve existing anchors (e.g. `#211-interface-vs-type`).

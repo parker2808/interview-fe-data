@@ -69,5 +69,4 @@ Before a broad PR, also apply **local-gate-first**, **secrets-hygiene**, and **d
 
 ## References
 
-- [validate.yml detail](../../../.github/workflows/validate.yml)
 - [Script line map](references/ci-and-scripts.md)

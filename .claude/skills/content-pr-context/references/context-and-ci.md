@@ -6,7 +6,7 @@ Requires `PROJECT_CONTEXT.md` at HEAD. If the diff from base only touches exempt
 
 ## secret-scan.yml
 
-Runs on pull requests; complements local gitleaks hook described in README.
+Runs on pull requests and on push to `main` (see workflow `on:`); complements local gitleaks hook described in README.
 
 ## Non-exempt examples
 
