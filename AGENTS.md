@@ -47,3 +47,7 @@ Every existing gate and ban remains mandatory: green CI or the required local ga
 - `docs/`, `knowledge-base/`, `plan/`, `practice/`, `qna/`, `mockups/`, and `manifest.json` are exempt.
 - Changes to `scripts/`, `schema/`, `.github/`, `README.md`, or other root files are not exempt.
 - The `skip-context` label bypasses the CI requirement.
+
+## Skills
+
+Repo-local skills under `.claude/skills/` complement these rules; they do not replace gates in this file or in CI. Read [CLAUDE.md](CLAUDE.md) for the entry order. Prefer **content-validate**, **bilingual-content**, **plan-rewrite**, and **content-pr-context** for this repository; for shared hygiene steps, use the core skills **local-gate-first**, **secrets-hygiene**, and **docs-sync-for-pr** by name only.

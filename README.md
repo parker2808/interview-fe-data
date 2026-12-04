@@ -5,6 +5,20 @@ The public Nuxt app downloads this tree **at build time** (never into client JS)
 
 Locale toggle is instant because every user-facing string is `{ "en", "vi" }`.
 
+## Start here
+
+| Topic | Where to read |
+| --- | --- |
+| Agent rules | [AGENTS.md](AGENTS.md) |
+| Live project state | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) |
+| Docs index | [docs/README.md](docs/README.md) |
+| Lessons | [docs/LESSONS.md](docs/LESSONS.md) |
+| Specs | [docs/specs/](docs/specs/) |
+| Editorial plans | [plans/](plans/) |
+| Repo layout (below) | [Layout](#layout) |
+
+Agent skills for this repo live under [.claude/skills/](.claude/skills/) (see [CLAUDE.md](CLAUDE.md)).
+
 The [modules index](modules/index.json) lists the existing FDE pack without moving it and one explicitly fictional frontend fixture. New version 2 modules live in `modules/<slug>.json`. Each row records whether the module is active or archived; archived modules are hidden by default in the app. A future removal can delete one module file and regenerate the index without touching the FDE source. The [module contract](docs/specs/2026-11-15-modules-index.md) explains the fields and the fixture.
 
 The [archive contract](docs/specs/module-archive.md) makes that removal reviewable. An archived module needs ISO-8601 `archivedAt` and `purgeAfter` timestamps exactly seven days apart in both the file and its index row. Optional `autoArchive` (boolean) and `lastOpenedAt` (ISO-8601 timestamp) are mirrored too. The validator rejects active modules with archive dates, invalid timestamps, mismatched rows, and missing files. Consumers can call `defaultModules(index)` from `scripts/modules-index.mjs` to hide archived rows while keeping active FDE visible. For example, an archived fictional application remains available in the full index for restore but disappears from the default list.
