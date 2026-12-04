@@ -50,4 +50,10 @@ Every existing gate and ban remains mandatory: green CI or the required local ga
 
 ## Skills
 
-Repo-local skills under `.claude/skills/` complement these rules; they do not replace gates in this file or in CI. Read [CLAUDE.md](CLAUDE.md) for the entry order. Prefer **content-validate**, **bilingual-content**, **plan-rewrite**, and **content-pr-context** for this repository; for shared hygiene steps, use the core skills **local-gate-first**, **secrets-hygiene**, and **docs-sync-for-pr** by name only.
+- **Repo-local skills:** `.agents/skills/<name>/SKILL.md` (Agent Skills standard). `.claude/skills` is a **relative symlink** to `../.agents/skills` for Claude Code only; do not treat it as a second canonical tree.
+- **Core skills (user-level):** `~/.agents/skills` (installed from `<private-memory-repo>` via `scripts/install-skills.sh` when Parker approves). `~/.claude/skills` and `~/.cursor/skills` should point at the same tree (symlink or copy per the agent-neutral skills runbook in that repo).
+- **How to load:** When your agent has a skill loader, use it when a skill description matches the task. Otherwise open the `SKILL.md` path directly.
+- **Authority:** Skills never override `AGENTS.md`, CI gates, or repo rules in this file; skills are not authority or proof of live state.
+- **CLAUDE.md:** Points to `AGENTS.md` only; keep Claude-specific entry there, not duplicate Skills wording.
+
+Prefer **content-validate**, **bilingual-content**, **plan-rewrite**, and **content-pr-context** for this repository; for shared hygiene steps, use the core skills **local-gate-first**, **secrets-hygiene**, and **docs-sync-for-pr** by name only.

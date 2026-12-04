@@ -4,4 +4,4 @@ Read [AGENTS.md](AGENTS.md) first; it is canonical. Then read [PROJECT_CONTEXT.m
 
 Pre-PR checks and branch rules are listed under **Checks and PRs** in AGENTS.md (run those commands; do not treat this file as a full copy). Never merge to `main` until Parker explicitly says “merge”; a merge may deploy the public app.
 
-Task-specific agent skills live under [.claude/skills/](.claude/skills/). Use them for content validation, bilingual edits, plan work, and PR context; they wrap repo docs and scripts and grant no extra authority.
+Repo-local and core skills: see **Skills** in [AGENTS.md](AGENTS.md).
