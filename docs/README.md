@@ -28,4 +28,4 @@ English-only index of tracked documentation under `docs/`. Content JSON lives ou
 
 ## Related (outside `docs/`)
 
-Editorial and design plans sit in [plans/](../plans/) at the repo root. Agent entry points: [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [.claude/skills/](../.claude/skills/).
+Editorial and design plans sit in [plans/](../plans/) at the repo root. Agent entry points: [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md), [.agents/skills/](../.agents/skills/).

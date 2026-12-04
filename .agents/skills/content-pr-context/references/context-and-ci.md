@@ -10,4 +10,4 @@ Runs on pull requests and on push to `main` (see workflow `on:`); complements lo
 
 ## Non-exempt examples
 
-Touching `README.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/skills/`, or `scripts/` triggers context update expectations unless the PR is docs-only under exempt trees **only**.
+Touching `README.md`, `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, or `scripts/` triggers context update expectations unless the PR is docs-only under exempt trees **only**.

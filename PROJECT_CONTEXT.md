@@ -57,10 +57,11 @@
 - Backend guide PR #65 adds the 23rd catalog entry (22 on `main`). Round five aligns the toy `{code, field}` error, separates repeated contracts theory, adds Prisma projection and auth response tables, labels the three Docker files in execution order, and records a disposable local Prisma migration/seed/query/rollback lab. App PR #43 must be reviewed together; neither PR is merged or deployed to production. No live portfolio service or production state was verified by this documentation task.
 - Context-check rejects a missing or deleted context file; section updates remain a review requirement. The prior account billing/spending CI block is historical; confirm checks again after each new PR head rather than citing an older SHA.
 - Agent guidance is consolidated in `AGENTS.md`; `AGENT_RULES.md` is a compatibility pointer. Git guardrails and `docs/LESSONS.md` are in place, pending Parker's review.
-- Docs-only rollout adds `CLAUDE.md`, a `docs/README.md` index, README “Start here” navigation, and `.claude/skills/` wrappers; no content JSON or scripts changed.
+- Docs-only rollout adds `CLAUDE.md`, a `docs/README.md` index, README “Start here” navigation, and repo-local skills under `.agents/skills/` (`.claude/skills` symlink for Claude Code); no content JSON or scripts changed.
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-12-04: Migrate repo-local skills to `.agents/skills/` with `.claude/skills` symlink; expand AGENTS.md **Skills** for agent-neutral layout; CLAUDE.md defers to AGENTS.md (documentation only).
 - 2026-12-04: Add agent presentation index (README, docs/README.md, CLAUDE.md), AGENTS.md Skills pointer, and `.claude/skills/` task skills; documentation only.
 - 2026-11-18: Document Parker’s task-scoped full decision authority in AGENTS.md and link it from the README; all existing gates remain mandatory. No runtime change.
 

@@ -17,7 +17,7 @@ Locale toggle is instant because every user-facing string is `{ "en", "vi" }`.
 | Editorial plans | [plans/](plans/) |
 | Repo layout (below) | [Layout](#layout) |
 
-Agent skills for this repo live under [.claude/skills/](.claude/skills/) (see [CLAUDE.md](CLAUDE.md)).
+Agent skills for this repo live under [.agents/skills/](.agents/skills/) (`.claude/skills` is a symlink for Claude Code; see [CLAUDE.md](CLAUDE.md)).
 
 The [modules index](modules/index.json) lists the existing FDE pack without moving it and one explicitly fictional frontend fixture. New version 2 modules live in `modules/<slug>.json`. Each row records whether the module is active or archived; archived modules are hidden by default in the app. A future removal can delete one module file and regenerate the index without touching the FDE source. The [module contract](docs/specs/2026-11-15-modules-index.md) explains the fields and the fixture.
 
