@@ -7,7 +7,7 @@ These are the canonical agent rules. `AGENT_RULES.md` points here for older link
 
 When Parker assigns a task with “có toàn quyền quyết định” to a Grok Bot assistant or the Parker Telegram bot, it may assign T3 coding and review, choose next steps, coordinate bots and threads, merge, deploy, and re-test that task without asking again.
 At task start, check required permissions and access; ask Parker once, immediately, for exactly what is missing.
-Every existing gate and ban remains mandatory: green CI or the required local gate, review with no P0–P2 findings, privacy, PR #50 backups/rollback/startup logs, 08:00–23:00 ICT merges/deploys, pinned T3 threads, interview-senior-fe PR #27, no paid runners, same-PR README/help updates, and quiet hours. See [COMMON_RULES §3](https://github.com/parker2808/ai-memory/blob/main/rules/COMMON_RULES.md#3-merging-absolute).
+Every existing gate and ban remains mandatory: green CI or the required local gate, review with no P0–P2 findings, privacy, PR #50 backups/rollback/startup logs, pinned T3 threads, interview-senior-fe PR #27, no paid runners, and same-PR README/help updates. See [COMMON_RULES §3](<private-memory-repo>/rules/COMMON_RULES.md#3-merging-absolute).
 
 ## Start and scope
 - Work in a T3 worktree on a feature branch, never in the main checkout on `main`.
@@ -33,8 +33,8 @@ Every existing gate and ban remains mandatory: green CI or the required local ga
 - Never commit, paste, or log secrets, tokens, passcodes, or deploy hook URLs.
 - Public repos must refer to private repos only as `<private-content-repo>` or `<private-memory-repo>`.
 - Never touch PR #27 in `interview-senior-fe`.
-- Never merge to `main` without Parker explicitly saying “merge”; a merge may deploy the app.
-- Coordinate content shape changes with the app repo and wait for Parker's approval before merging.
+- Never merge to `main` without Parker explicitly saying “merge”, except that the T3 lead named in an approved master plan may merge an in-scope PR, including one that deploys to production, under the approved-plan entry of the exceptions register in `<private-memory-repo>`; a merge may deploy the app.
+- Coordinate content shape changes with the app repo and wait for Parker's approval before merging, except that the T3 lead named in an approved master plan may merge an in-scope PR, including one that deploys to production, under the approved-plan entry of the exceptions register in `<private-memory-repo>`.
 
 ## Checks and PRs
 - Before a PR, run `node scripts/validate.mjs .` and `node scripts/check-content.mjs .`.
