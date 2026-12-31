@@ -570,6 +570,200 @@
           }
         }
       ]
+    },
+    {
+      "id": "accessibility",
+      "title": {
+        "en": "Accessibility for data-dense UIs",
+        "vi": "Accessibility cho UI nhiều dữ liệu"
+      },
+      "priority": "P0",
+      "summary": {
+        "en": "Target WCAG 2.2 Level AA for the garden plant catalogue: native semantics first, then keyboard-ready grids and polite status announcements.",
+        "vi": "Hướng WCAG 2.2 AA cho danh mục cây ví dụ vườn: semantic native trước, lưới bàn phím và thông báo polite."
+      },
+      "explanation": {
+        "en": "Contract reviewers usually ask for **Level AA**. In WCAG 2.x, that bar includes every **Level A** and **Level AA** success criterion for the version you claim. **WCAG 2.2** adds nine criteria on top of 2.1 and stays backwards compatible: existing 2.1 AA work still applies, with 2.2 deltas such as **2.4.11 Focus Not Obscured (Minimum)** and **2.5.8 Target Size (Minimum)**. At AA, targets are at least **24 by 24 CSS pixels** unless a listed exception applies. **2.4.13 Focus Appearance** is **AAA**, not part of an AA target. **4.1.3 Status Messages** is **not new in 2.2**; it already lived in 2.1 as a Level AA robustness rule.\n\nFor the fictional **example** plant table with tens of thousands of rows, windowing shrinks DOM nodes but assistive tech still needs table semantics. Prefer a real `<table>` with headers when cells are tabular data. APG treats `role=\"grid\"` on a table as a **grid widget**: arrow keys move between cells, Home and End jump within a row, and sortable headers may be focusable. Setting **`aria-rowcount`** (total rows) or **`aria-rowindex`** (position in the set) tells screen readers the virtualized slice is part of a larger grid, as in APG data-grid example 3. Those properties alone do not ship keyboard support, focus management, or stable names. You still implement the grid pattern and keep header relationships.\n\n**`aria-modal=\"true\"`** marks a dialog as modal for assistive tech; it does **not** trap Tab. Focus trap, Escape, and restore still need explicit code, as in the design-system lesson. For background status such as “Filtered to 120 plants” or “Sort applied”, use **WCAG 4.1.3**: expose a **status message** without moving focus, with `role=\"status\"` or `aria-live=\"polite\"` present before the text changes. Polite regions wait until the user is idle. Do not mirror every scroll position in a live region; announce meaningful filter, sort, or save outcomes only.",
+        "vi": "Người review contract thường yêu cầu **mức AA**. Trong WCAG 2.x, mức đó gồm mọi tiêu chí **Level A** và **Level AA** của phiên bản bạn khai. **WCAG 2.2** thêm chín tiêu chí so với 2.1 và tương thích ngược: phần AA 2.1 vẫn đúng, cộng delta 2.2 như **2.4.11 Focus Not Obscured (Minimum)** và **2.5.8 Target Size (Minimum)**. Ở AA, target tối thiểu **24×24 CSS pixel** trừ khi thuộc ngoại lệ được liệt kê. **2.4.13 Focus Appearance** là **AAA**, không nằm trong mục tiêu AA. **4.1.3 Status Messages** **không mới ở 2.2**; tiêu chí AA về robustness đã có trong 2.1.\n\nVới bảng cây **ví dụ** hàng chục nghìn dòng, windowing giảm node DOM nhưng assistive technology vẫn cần semantics bảng. Ưu tiên `<table>` thật có header khi dữ liệu là dạng bảng. APG coi `role=\"grid\"` trên table là **widget lưới**: phím mũi tên đi giữa ô, Home/End trong hàng, header sort có thể focus được. **`aria-rowcount`** (tổng hàng) hoặc **`aria-rowindex`** (vị trí trong tập) báo cho screen reader rằng lát virtualized là một phần lưới lớn, như ví dụ data grid mục 3 của APG. Chỉ các thuộc tính đó không thay pattern bàn phím, quản lý focus hay tên ổn định. Bạn vẫn triển khai grid pattern và giữ quan hệ header.\n\n**`aria-modal=\"true\"`** đánh dấu dialog modal cho assistive tech; nó **không** giữ Tab. Trap, Escape và restore vẫn phải code tường minh, như bài design system. Với status nền kiểu “Lọc còn 120 cây” hay “Đã sort”, dùng **WCAG 4.1.3**: lộ **status message** mà không đổi focus, với `role=\"status\"` hoặc `aria-live=\"polite\"` có sẵn trước khi chữ đổi. Region polite chờ user rảnh. Đừng đọc mọi vị trí scroll trong live region; chỉ thông báo filter, sort hoặc lưu có nghĩa."
+      },
+      "keyPoints": [
+        {
+          "en": "Claiming WCAG 2.2 AA means every Level A and AA criterion in 2.2, not styling tweaks alone.",
+          "vi": "Khai WCAG 2.2 AA là đủ tiêu chí Level A và AA trong 2.2, không chỉ chỉnh style."
+        },
+        {
+          "en": "2.5.8 AA sets a 24×24 CSS pixel minimum target unless an exception applies; 2.4.13 focus styling is AAA.",
+          "vi": "2.5.8 AA yêu cầu target tối thiểu 24×24 CSS pixel trừ ngoại lệ; style focus 2.4.13 là AAA."
+        },
+        {
+          "en": "Virtual grids need APG keyboard behavior plus `aria-rowindex` / `aria-rowcount`; counts are not enough.",
+          "vi": "Lưới ảo cần bàn phím APG cộng `aria-rowindex` / `aria-rowcount`; chỉ đếm là chưa đủ."
+        },
+        {
+          "en": "4.1.3 status messages use roles or live regions without focus; mount the region before it updates.",
+          "vi": "4.1.3 dùng role hoặc live region cho status, không đổi focus; gắn region trước khi cập nhật."
+        },
+        {
+          "en": "`aria-modal` signals modality only; implement trap, Escape, and restore in script.",
+          "vi": "`aria-modal` chỉ báo modality; trap, Escape và restore phải làm trong script."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "tsx",
+          "code": {
+            "en": "export function PlantGrid({ total, rows }: Props) {\n  const statusId = useId()\n  return (\n    <>\n      <h2 id=\"plants-heading\">Plant catalogue</h2>\n      <p id={statusId} role=\"status\" aria-live=\"polite\" />\n      <table\n        role=\"grid\"\n        aria-labelledby=\"plants-heading\"\n        aria-rowcount={total}\n        aria-colcount={4}\n      >\n        <tbody>\n          {rows.map((row) => (\n            <tr key={row.id} aria-rowindex={row.index + 1}>\n              <td>{row.name}</td>\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </>\n  )\n}",
+            "vi": "export function PlantGrid({ total, rows }: Props) {\n  const statusId = useId()\n  return (\n    <>\n      <h2 id=\"plants-heading\">Plant catalogue</h2>\n      <p id={statusId} role=\"status\" aria-live=\"polite\" />\n      <table\n        role=\"grid\"\n        aria-labelledby=\"plants-heading\"\n        aria-rowcount={total}\n        aria-colcount={4}\n      >\n        <tbody>\n          {rows.map((row) => (\n            <tr key={row.id} aria-rowindex={row.index + 1}>\n              <td>{row.name}</td>\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </>\n  )\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Treating `aria-rowcount` on a div stack as a full substitute for headers and grid keyboard support.",
+          "vi": "Coi `aria-rowcount` trên chồng div thay hẳn header thật và bàn phím grid đầy đủ."
+        },
+        {
+          "en": "Expecting `aria-modal` alone to block Tab through the page behind the dialog.",
+          "vi": "Tưởng chỉ `aria-modal` đã chặn Tab ra trang phía sau dialog."
+        },
+        {
+          "en": "Quoting 44px as the WCAG AA target minimum instead of 24px with exceptions in 2.5.8.",
+          "vi": "Nói 44px là tối thiểu AA thay vì 24px kèm ngoại lệ trong 2.5.8."
+        },
+        {
+          "en": "Injecting `aria-live` in the same tick as the first announcement, so assistive tech misses it.",
+          "vi": "Gắn `aria-live` cùng tick với lần đọc đầu khiến assistive technology bỏ lỡ thông báo."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why is 4.1.3 not listed as a new success criterion in WCAG 2.2?",
+            "vi": "Vì sao 4.1.3 không nằm trong danh sách tiêu chí mới của WCAG 2.2?"
+          },
+          "answer": {
+            "en": "WCAG 2.2 keeps 2.1 criteria except 4.1.1 Parsing. Status Messages was already Level AA in 2.1; 2.2 adds nine other criteria.",
+            "vi": "WCAG 2.2 giữ tiêu chí 2.1 trừ 4.1.1 Parsing. Status Messages đã là AA trong 2.1; 2.2 chỉ thêm chín tiêu chí khác."
+          }
+        },
+        {
+          "question": {
+            "en": "What must you add beyond `aria-rowcount` on a virtual plant table?",
+            "vi": "Bạn cần thêm gì ngoài `aria-rowcount` trên bảng cây ảo?"
+          },
+          "answer": {
+            "en": "Real headers, correct row indices for the visible slice, and the APG grid keyboard model including focusable cells or headers.",
+            "vi": "Header đúng, chỉ số hàng cho lát hiển thị, và mô hình bàn phím grid APG với ô hoặc header focus được."
+          }
+        },
+        {
+          "question": {
+            "en": "When should the garden UI update a polite live region during table scroll?",
+            "vi": "Khi nào UI vườn nên cập nhật live region polite lúc scroll bảng?"
+          },
+          "answer": {
+            "en": "Only for meaningful status such as filter or sort results, not on every scroll tick, because rapid polite updates are poor UX and may never be heard.",
+            "vi": "Chỉ khi status có nghĩa như kết quả lọc hoặc sort, không phải mỗi tick scroll, vì cập nhật polite liên tục khó nghe và gây ồn."
+          }
+        }
+      ]
+    },
+    {
+      "id": "large-datasets",
+      "title": {
+        "en": "Large lists and tables",
+        "vi": "Danh sách và bảng lớn"
+      },
+      "priority": "P0",
+      "summary": {
+        "en": "Window the plant catalogue in the DOM, page growing server lists with stable cursors, and separate render deferral from cheaper work.",
+        "vi": "Window danh mục cây trong DOM, phân trang server bằng cursor ổn định, và tách hoãn render khỏi tính toán không rẻ hơn."
+      },
+      "explanation": {
+        "en": "In the garden **example**, an administrator might load **example** 48,000 plant rows while the UI keeps only visible rows in the DOM. The TanStack `Virtualizer` API maps a large `count` to a small set of absolutely positioned rows, with `estimateSize` for layout and `measureElement` when row height varies such as wrapped species notes. Windowing cuts layout and memory pressure; it does **not** reduce how much data you fetch or hold in client cache unless you also page the API.\n\n**Find-in-page** searches the rendered DOM, so a windowed table often shows empty hits for rows that are not mounted. Plan server search or export for “jump to row”, and tell users when browser search is incomplete.\n\nFor APIs that grow while users scroll, **`LIMIT`/`OFFSET`** in SQL skips a prefix then returns the next rows. A tiny Node run shows the hazard: after page one returns `r1,r2,r3`, inserting `r0` at the top shifts indices so **offset 3** returns `r3,r4,r5` and **repeats `r3`**. That is not a PostgreSQL bug; it is unstable paging when the set mutates. A **cursor** returns items after a marker such as the last seen id. **TanStack Query infinite queries** append pages from `getNextPageParam`; the cursor is still your contract. It is **not automatically** keyset paging or a snapshot unless you define sort key plus tie-breaker and read view.\n\n**`useDeferredValue`** lets part of the UI lag behind urgent typing; React docs contrast it with **debouncing** and note there is **no fixed delay**. **`useMemo`** returns a cached reference from the previous render when deps match; it skips repeating work but does not make heavy work cheaper. Pair deferral with splitting long tasks on the main thread, and cancel stale fetches with **`AbortController`** when filters change.",
+        "vi": "Trong **ví dụ** vườn, quản trị có thể tải **ví dụ** 48.000 dòng cây trong khi UI chỉ giữ dòng đang nhìn thấy trong DOM. API `Virtualizer` của TanStack ánh xạ `count` lớn sang ít hàng đặt tuyệt đối, dùng `estimateSize` để layout và `measureElement` khi chiều cao hàng đổi, ví dụ ghi chú loài xuống dòng. Windowing giảm áp layout và bộ nhớ; nó **không** tự giảm dữ liệu bạn fetch hay giữ trong cache client trừ khi API cũng phân trang.\n\n**Find-in-page** tìm trong DOM đã render, nên bảng windowed thường trống với hàng chưa mount. Hãy có search server hoặc export để “nhảy tới hàng”, và nói rõ khi tìm trình duyệt không đủ.\n\nVới API tăng khi user scroll, **`LIMIT`/`OFFSET`** trong SQL bỏ qua tiền tố rồi trả hàng kế. Chạy Node nhỏ cho thấy rủi ro: sau trang một `r1,r2,r3`, chèn `r0` lên đầu làm **offset 3** trả `r3,r4,r5` và **lặp `r3`**. Đó không phải lỗi PostgreSQL; là phân trang không ổn khi tập đổi. **Cursor** trả phần tử sau mốc như id cuối đã thấy. **Infinite query** của TanStack Query nối trang từ `getNextPageParam`; cursor vẫn là contract của bạn. Nó **không tự** là keyset hay snapshot trừ khi bạn định sort key, tie-breaker và read view.\n\n**`useDeferredValue`** để một phần UI chậm hơn phần gõ; tài liệu React đối chiếu với **debounce** và nói **không có delay cố định**. **`useMemo`** trả tham chiếu cache khi dep khớp; nó bỏ lặp việc chứ không làm việc nặng rẻ hơn. Kết hợp defer với chia nhỏ long task trên main thread, và hủy fetch cũ bằng **`AbortController`** khi filter đổi."
+      },
+      "keyPoints": [
+        {
+          "en": "Virtualizers render a window of rows; variable height needs `measureElement` after mount.",
+          "vi": "Virtualizer render một cửa sổ hàng; chiều cao đổi cần `measureElement` sau mount."
+        },
+        {
+          "en": "Windowing lowers DOM cost; client caches and network payloads need their own pagination plan.",
+          "vi": "Windowing giảm chi phí DOM; cache client và payload mạng cần kế phân trang riêng."
+        },
+        {
+          "en": "Offset paging drifts when rows are inserted; cursors need an explicit stable ordering contract.",
+          "vi": "Phân trang offset lệch khi có insert; cursor cần contract thứ tự ổn định rõ ràng."
+        },
+        {
+          "en": "Browser find-in-page only sees mounted nodes; document that limitation for huge tables.",
+          "vi": "Find-in-page chỉ thấy node đã mount; ghi hạn chế đó với bảng rất lớn."
+        },
+        {
+          "en": "`useDeferredValue` defers render urgency; `useMemo` skips repeated work but does not speed it up.",
+          "vi": "`useDeferredValue` hoãn độ khẩn của render; `useMemo` bỏ lặp việc chứ không tăng tốc việc đó."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "js",
+          "code": {
+            "en": "let db = Array.from({ length: 10 }, (_, i) => `r${i + 1}`)\nconst page = (offset, limit) => db.slice(offset, offset + limit)\nconsole.log(page(0, 3).join(',')) // r1,r2,r3\ndb = ['r0', ...db]\nconsole.log(page(3, 3).join(',')) // r3,r4,r5 repeats r3",
+            "vi": "let db = Array.from({ length: 10 }, (_, i) => `r${i + 1}`)\nconst page = (offset, limit) => db.slice(offset, offset + limit)\nconsole.log(page(0, 3).join(',')) // r1,r2,r3\ndb = ['r0', ...db]\nconsole.log(page(3, 3).join(',')) // r3,r4,r5 repeats r3"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Assuming virtualization shrinks the JSON download while still loading the full array into memory.",
+          "vi": "Tưởng virtualization thu nhỏ JSON trong khi vẫn nạp cả mảng vào RAM."
+        },
+        {
+          "en": "Using OFFSET for a live feed without explaining duplicate or skipped rows after inserts.",
+          "vi": "Dùng OFFSET cho feed live mà không nói hàng lặp hoặc mất sau insert."
+        },
+        {
+          "en": "Treating any opaque cursor string as keyset pagination without a defined sort and tie-breaker.",
+          "vi": "Coi mọi chuỗi cursor là keyset dù chưa có sort và tie-breaker."
+        },
+        {
+          "en": "Wrapping a hot mapper in `useMemo` and claiming the algorithm itself got faster.",
+          "vi": "Bọc mapper nóng bằng `useMemo` rồi bảo thuật toán đã nhanh hơn."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why does offset 3 repeat r3 after r0 is inserted at the top?",
+            "vi": "Vì sao offset 3 lặp r3 sau khi chèn r0 lên đầu?"
+          },
+          "answer": {
+            "en": "OFFSET counts from the start of the current list. A new first row shifts every later index, so the second page overlaps the tail of the first page.",
+            "vi": "OFFSET đếm từ đầu danh sách hiện tại. Hàng đầu mới dịch mọi chỉ số phía sau nên trang hai chồng đuôi trang một."
+          }
+        },
+        {
+          "question": {
+            "en": "What breaks Ctrl+F on a virtualized plant table?",
+            "vi": "Điều gì làm Ctrl+F hỏng trên bảng cây đã virtualize?"
+          },
+          "answer": {
+            "en": "Find-in-page searches rendered nodes only. Rows outside the window are not in the DOM, so matches in those rows never appear.",
+            "vi": "Find-in-page chỉ tìm node đã render. Hàng ngoài cửa sổ không có trong DOM nên không khớp."
+          }
+        },
+        {
+          "question": {
+            "en": "How is `useDeferredValue` different from debouncing filter fetch?",
+            "vi": "`useDeferredValue` khác debounce fetch filter thế nào?"
+          },
+          "answer": {
+            "en": "Deferral prioritizes urgent input while a stale list may stay visible; React docs say it does not delay by a fixed timer and does not reduce network calls by itself.",
+            "vi": "Defer ưu tiên input khẩn trong khi list cũ có thể còn hiện; tài liệu React nói không delay theo timer cố định và không tự giảm call mạng."
+          }
+        }
+      ]
     }
   ],
   "knowledgeBaseRefs": [],
@@ -604,6 +798,20 @@
       "text": {
         "en": "Contrast a primitive Button API with a domain plant-status pill and name one dialog a11y requirement from APG",
         "vi": "Đối chiếu API Button primitive với pill trạng thái cây domain và nêu một yêu cầu a11y dialog từ APG"
+      }
+    },
+    {
+      "id": "accessibility",
+      "text": {
+        "en": "Tab the virtual plant grid and name one AA 2.2 criterion beyond 2.1 contrast",
+        "vi": "Tab lưới cây ảo và nêu một tiêu chí AA 2.2 ngoài tương phản 2.1"
+      }
+    },
+    {
+      "id": "large-datasets",
+      "text": {
+        "en": "Explain offset drift with the r0 insert demo and when you would choose a cursor API",
+        "vi": "Giải thích lệch offset bằng demo chèn r0 và khi nào chọn API cursor"
       }
     }
   ],
@@ -768,6 +976,76 @@
         "vi": "JSDoc Reference, TypeScript"
       },
       "url": "https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html"
+    },
+    {
+      "title": {
+        "en": "What's New in WCAG 2.2, W3C WAI",
+        "vi": "What's New in WCAG 2.2, W3C WAI"
+      },
+      "url": "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/"
+    },
+    {
+      "title": {
+        "en": "Understanding Target Size (Minimum)",
+        "vi": "Understanding Target Size (Minimum)"
+      },
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"
+    },
+    {
+      "title": {
+        "en": "Understanding Status Messages",
+        "vi": "Understanding Status Messages"
+      },
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+    },
+    {
+      "title": {
+        "en": "Data Grid Examples, WAI-ARIA APG",
+        "vi": "Data Grid Examples, WAI-ARIA APG"
+      },
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/examples/data-grids/"
+    },
+    {
+      "title": {
+        "en": "11.2. Điều hướng bằng bàn phím (in Vietnamese)",
+        "vi": "11.2. Điều hướng bằng bàn phím"
+      },
+      "url": "/docs/vi/accessibility#112-ieu-huong-bang-ban-phim"
+    },
+    {
+      "title": {
+        "en": "Virtualizer, TanStack Virtual",
+        "vi": "Virtualizer, TanStack Virtual"
+      },
+      "url": "https://tanstack.com/virtual/latest/docs/api/virtualizer"
+    },
+    {
+      "title": {
+        "en": "LIMIT and OFFSET, PostgreSQL",
+        "vi": "LIMIT and OFFSET, PostgreSQL"
+      },
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html"
+    },
+    {
+      "title": {
+        "en": "Infinite Queries, TanStack Query",
+        "vi": "Infinite Queries, TanStack Query"
+      },
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/infinite-queries"
+    },
+    {
+      "title": {
+        "en": "useDeferredValue, React",
+        "vi": "useDeferredValue, React"
+      },
+      "url": "https://react.dev/reference/react/useDeferredValue"
+    },
+    {
+      "title": {
+        "en": "AbortController, MDN",
+        "vi": "AbortController, MDN"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
     }
   ]
 }
