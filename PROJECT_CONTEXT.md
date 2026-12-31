@@ -63,7 +63,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
-- 2026-01-01: Add **Validate study packs** workflow (app validator checkout, path and symlink guard, count check); README Study packs section. Proof runs on the PR still required before merge.
+- 2027-01-01: Add **Validate study packs** workflow (app validator checkout, path and symlink guard, count check); README Study packs section. Proof runs on the PR still required before merge.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text; fix COMMON_RULES link placeholder. Documentation only.
 - 2026-12-04: Migrate repo-local skills to `.agents/skills/` with `.claude/skills` symlink; expand AGENTS.md **Skills** for agent-neutral layout; CLAUDE.md defers to AGENTS.md (documentation only).
 - 2026-12-04: Add agent presentation index (README, docs/README.md, CLAUDE.md), AGENTS.md Skills pointer, and `.claude/skills/` task skills; documentation only.
