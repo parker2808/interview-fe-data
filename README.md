@@ -61,6 +61,14 @@ scripts/check-practice.mjs     # practice: links, budgets, prereq graph, PII
 scripts/sync-practice-index.mjs # rebuild practice/index.json from meta + steps
 ```
 
+## Study packs
+
+Each pack lives at `study-packs/<slug>/pack.json`; topic files use `study-topics/<id>.json`.
+
+The **Validate study packs** workflow checks that every tracked pack or topic path matches those layouts (no stray names, no symlinks under `study-packs` or `study-topics`), then runs the interview app’s `validate-study-packs.mjs` on this tree and requires the reported pack and topic counts to match.
+
+Write every pack, draft included, as if anyone could read it.
+
 ## Agent rules
 
 The task-scoped [full decision authority rule](AGENTS.md#full-decision-authority) applies only when Parker assigns it; all existing review, privacy, CI, and deployment gates still apply.

@@ -50,6 +50,7 @@
 
 ## 8. Open items / status
 
+- Study pack CI checks out the app validator from `interview-senior-fe` on `main`, rejects misplaced pack or topic paths and symlinks, runs `validate-study-packs.mjs`, and matches validator counts to tracked files. The opening PR must show green runs at zero and one fictional pack and a red run on stray paths before merge. The job is optional on GitHub; the lead still requires a green run before merge.
 - Archived module metadata now has a seven-day validation rule and a local, review-only removal command. The script handles only an archived module file and its index row; KB entries, FDE, and Git history remain intact. Bot commands, web deletion, and jdcv contract alignment require later PRs and Parker's approval before merge.
 - Module index v2 records FDE without moving its version 1 source and includes one fictional fixture. The linked app PR must merge only after this data PR and Parker's approval. Module deletion, restore, live bot tokens and CV integration remain future work.
 - FDE preparation is staged as a separate optional collection with 40 reviewed concepts and 86 question-specific answers, paired with an app route. Raw source imports cannot overwrite curated content. Merge data before app only with Parker's approval. Behavioral stories I26, I28 and I29 still require Parker's real details.
@@ -62,6 +63,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2026-01-01: Add **Validate study packs** workflow (app validator checkout, path and symlink guard, count check); README Study packs section. Proof runs on the PR still required before merge.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text; fix COMMON_RULES link placeholder. Documentation only.
 - 2026-12-04: Migrate repo-local skills to `.agents/skills/` with `.claude/skills` symlink; expand AGENTS.md **Skills** for agent-neutral layout; CLAUDE.md defers to AGENTS.md (documentation only).
 - 2026-12-04: Add agent presentation index (README, docs/README.md, CLAUDE.md), AGENTS.md Skills pointer, and `.claude/skills/` task skills; documentation only.
