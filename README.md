@@ -1,6 +1,6 @@
 # interview-fe-data
 
-Private source of truth for [interview-senior-fe](https://github.com/parker2808/interview-senior-fe).
+Source of truth for [interview-senior-fe](https://github.com/parker2808/interview-senior-fe).
 The public Nuxt app downloads this tree **at build time** (never into client JS) and serves it through APIs.
 
 Locale toggle is instant because every user-facing string is `{ "en", "vi" }`.
