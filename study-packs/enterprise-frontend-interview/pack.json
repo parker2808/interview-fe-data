@@ -769,11 +769,11 @@
       "priority": "P0",
       "summary": {
         "en": "Mix fast unit and component checks with fewer end-to-end tests, then ship through a pipeline that builds once and promotes a tested artifact.",
-        "vi": "Kết hợp unit và component test nhanh với ít test end-to-end hơn, rồi ship qua pipeline build một lần và đẩy artifact đã được kiểm."
+        "vi": "Kết hợp unit và component test nhanh với ít test end-to-end hơn, rồi ship qua pipeline build một lần và promote artifact đã được test."
       },
       "explanation": {
-        "en": "In the garden **example**, the embeddable plant search should fail loudly when `/api/plants` errors. A practical mix keeps many small tests near logic and fewer flows that cross the browser, server and auth. Fowler test pyramid article describes varying granularity, not fixed ratios. Knowledge-base testing and devops sections use Vue and Nuxt; the React and pipeline sketches below are **illustrations**.\n\nComponent tests should mirror real usage. Testing Library guiding principles link confidence to how closely tests resemble what people do. Prefer `getByRole` for the labelled search field. `getBy` throws on zero or several matches; `queryBy` returns null on zero but throws on several; `findBy` retries with a 1000 ms default. Call `userEvent.setup()` before typing because it models full input unlike `fireEvent`.\n\nMSW `setupServer` with `server.listen()` intercepts HTTP in Node tests. The **illustration** sets `onUnhandledFrame: 'error'`, calls `server.resetHandlers()` after each test, and uses `server.use()` for a 500 response. Handlers can drift from production, so treat them as behaviour practice, not contract proof.\n\nRun type checking beside `vite build`, which transpiles TypeScript but does not prove types. Import `@testing-library/jest-dom/vitest` in a setup file. With Vitest `globals` off, call `cleanup()` in `afterEach` so the DOM does not leak.\n\nThe **pipeline illustration** on a pull request: install from the lockfile; run lint, type check and unit plus component tests in parallel; build and deploy a preview on a test API; run Playwright on that URL with isolated tests; a red required check blocks merge only when branch protection applies.\n\nAfter merge, tag one build artifact per commit, smoke-test on staging, then promote the **same** artifact when runtime config is external. `VITE_*` values bake into the client, so environments often need separate builds. Rollback re-points production to a prior artifact; it does not undo database writes.",
-        "vi": "Trong **ví dụ** vườn, ô tìm cây embed nên báo lỗi rõ khi `/api/plants` lỗi. Cách cân bằng hợp lý là nhiều test nhỏ gần logic và ít luồng qua browser, server và auth hơn. Bài test pyramid của Fowler mô tả mức chi tiết khác nhau, không phải tỉ lệ cố định. Phần testing và devops trong knowledge base dùng Vue và Nuxt; đoạn React và pipeline dưới đây là **minh họa**.\n\nComponent test nên giống cách người dùng thao tác. Nguyên tắc Testing Library gắn độ tin với mức test giống thao tác thật. Ưu tiên `getByRole` cho ô tìm có nhãn. `getBy` ném lỗi khi không có hoặc khớp nhiều node; `queryBy` trả null khi không có nhưng vẫn ném khi khớp nhiều; `findBy` thử lại, mặc định 1000 ms. Gọi `userEvent.setup()` trước khi gõ vì nó mô phỏng input đầy đủ, không như `fireEvent`.\n\n`setupServer` của MSW với `server.listen()` chặn HTTP trong test Node. **Minh họa** đặt `onUnhandledFrame: 'error'`, gọi `server.resetHandlers()` sau mỗi test, và `server.use()` để trả 500. Handler có thể lệch production, nên coi là luyện hành vi, không phải chứng minh contract.\n\nChạy type check bên cạnh `vite build`, vì build chỉ biên dịch TypeScript chứ không chứng minh kiểu. Import `@testing-library/jest-dom/vitest` trong file setup. Khi Vitest tắt `globals`, gọi `cleanup()` trong `afterEach` để DOM không rò.\n\n**Minh họa pipeline** trên pull request: cài từ lockfile; chạy lint, type check và test unit và component song song; build rồi deploy preview trên API test; chạy Playwright trên URL đó với test tách biệt; check đỏ chỉ chặn merge khi branch protection bật.\n\nSau merge, gắn một artifact build mỗi commit, smoke test trên staging, rồi đẩy **cùng** artifact khi config runtime ở ngoài. Giá trị `VITE_*` bake vào client nên môi trường thường cần build riêng. Rollback trỏ production về artifact trước; không hoàn tác ghi database."
+        "en": "In the garden **example**, the embeddable plant search should fail loudly when `/api/plants` errors. A practical mix keeps many small tests near logic and fewer flows that cross the browser, server and auth. The test pyramid article on martinfowler.com asks for mixed granularity, not fixed ratios. Knowledge-base testing and devops sections use Vue and Nuxt; the React and pipeline sketches below are **illustrations**.\n\nComponent tests should mirror real usage. Testing Library guiding principles link confidence to how closely tests resemble what people do. Prefer `getByRole` for the labelled search field. `getBy` throws on zero or several matches; `queryBy` returns null on zero but throws on several; `findBy` retries with a 1000 ms default. Call `userEvent.setup()` before typing because it models full input unlike `fireEvent`.\n\nMSW `setupServer` with `listen()` intercepts HTTP in Node tests. The **illustration** (MSW 3) sets `onUnhandledFrame: 'error'`, calls `api.resetHandlers()` after each test, and uses `api.use()` for a 503 response. Handlers can drift from production, so use them to test behaviour, not to prove the contract.\n\nRun type checking beside `vite build`, which transpiles TypeScript but does not prove types. Import `@testing-library/jest-dom/vitest` in a setup file. With Vitest `globals` off, call `cleanup()` in `afterEach` so the DOM does not leak.\n\nThe **pipeline illustration** on a pull request: install from the lockfile; run lint, type check and unit plus component tests in parallel; build and deploy a preview on a test API; run Playwright on that URL with isolated tests; a red required check blocks merge only under branch protection or a ruleset.\n\nAfter merge, tag one build artifact per commit, smoke-test on staging, then promote the **same** artifact when runtime config is external. `VITE_*` values bake into the client, so environments often need separate builds. Rollback re-points production to a prior artifact; it does not undo database writes.",
+        "vi": "Trong **ví dụ** vườn, ô tìm cây embed nên báo lỗi rõ khi `/api/plants` lỗi. Cách cân bằng hợp lý là nhiều test nhỏ gần logic và ít luồng qua browser, server và auth hơn. Bài viết về test pyramid trên martinfowler.com khuyên viết test ở nhiều mức chi tiết, không đặt tỉ lệ cố định. Phần testing và devops trong knowledge base dùng Vue và Nuxt; đoạn React và pipeline dưới đây là **minh họa**.\n\nComponent test nên giống cách người dùng thao tác. Nguyên tắc Testing Library gắn độ tin với mức test giống thao tác thật. Ưu tiên `getByRole` cho ô tìm có nhãn. `getBy` ném lỗi khi không có hoặc khớp nhiều node; `queryBy` trả null khi không có nhưng vẫn ném khi khớp nhiều; `findBy` thử lại, mặc định 1000 ms. Gọi `userEvent.setup()` trước khi gõ vì nó mô phỏng input đầy đủ, không như `fireEvent`.\n\n`setupServer` của MSW với `listen()` chặn HTTP trong test Node. **Minh họa** (MSW 3) đặt `onUnhandledFrame: 'error'`, gọi `api.resetHandlers()` sau mỗi test, và dùng `api.use()` để trả 503. Handler có thể lệch với production, nên hãy dùng chúng để kiểm tra hành vi, đừng coi là bằng chứng về contract.\n\nChạy type check bên cạnh `vite build`, vì build chỉ chuyển TypeScript sang JavaScript, không kiểm tra kiểu. Import `@testing-library/jest-dom/vitest` trong file setup. Khi Vitest tắt `globals`, gọi `cleanup()` trong `afterEach` để DOM của test trước không còn sót lại.\n\n**Minh họa pipeline** trên pull request: cài từ lockfile; chạy lint, type check và test unit và component song song; build rồi deploy preview trên API test; chạy Playwright trên URL đó với các test độc lập; check bắt buộc bị đỏ chỉ chặn merge khi có branch protection hoặc ruleset.\n\nSau merge, gắn tag theo commit cho mỗi artifact build, smoke test trên staging, rồi promote **đúng** artifact đó khi config runtime nằm bên ngoài. Giá trị `VITE_*` được bake vào code client nên môi trường thường cần build riêng. Rollback trỏ production về artifact trước; nó không hoàn tác dữ liệu đã ghi vào database."
       },
       "keyPoints": [
         {
@@ -794,22 +794,22 @@
         },
         {
           "en": "Promote one build artifact when config is runtime; separate builds when `VITE_*` differs per env.",
-          "vi": "Đẩy một artifact build khi config ở runtime; build riêng khi `VITE_*` khác theo môi trường."
+          "vi": "Promote một artifact build khi config ở runtime; build riêng khi `VITE_*` khác theo môi trường."
         }
       ],
       "codeExamples": [
         {
           "lang": "tsx",
           "code": {
-            "en": "import { render, screen, cleanup } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\nimport { http, HttpResponse } from 'msw/http'\nimport { setupServer as createApi } from 'msw/node'\nimport { afterAll, afterEach, beforeAll, expect, it } from 'vitest'\nimport { PlantSearch } from './PlantSearch'\n\nconst api = createApi()\nbeforeAll(() => api.listen({ onUnhandledFrame: 'error' }))\nafterEach(() => {\n  cleanup()\n  api.resetHandlers()\n})\nafterAll(() => api.close())\n\nit('shows an alert when the search fails', async () => {\n  api.use(http.get('*/api/plants', () =>\n    HttpResponse.text('service unavailable', { status: 503 })))\n  const user = userEvent.setup()\n  render(<PlantSearch />)\n  await user.type(screen.getByRole('searchbox'), 'fern')\n  const alert = await screen.findByRole('alert')\n  expect(alert).toHaveTextContent('Could not load plants')\n})",
-            "vi": "import { render, screen, cleanup } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\nimport { http, HttpResponse } from 'msw/http'\nimport { setupServer as createApi } from 'msw/node'\nimport { afterAll, afterEach, beforeAll, expect, it } from 'vitest'\nimport { PlantSearch } from './PlantSearch'\n\nconst api = createApi()\nbeforeAll(() => api.listen({ onUnhandledFrame: 'error' }))\nafterEach(() => {\n  cleanup()\n  api.resetHandlers()\n})\nafterAll(() => api.close())\n\nit('shows an alert when the search fails', async () => {\n  api.use(http.get('*/api/plants', () =>\n    HttpResponse.text('service unavailable', { status: 503 })))\n  const user = userEvent.setup()\n  render(<PlantSearch />)\n  await user.type(screen.getByRole('searchbox'), 'fern')\n  const alert = await screen.findByRole('alert')\n  expect(alert).toHaveTextContent('Could not load plants')\n})"
+            "en": "// @vitest-environment jsdom\nimport { render, screen, cleanup } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\nimport { http, HttpResponse } from 'msw/http'\nimport { setupServer as createApi } from 'msw/node'\nimport { afterAll, afterEach, beforeAll, expect, it } from 'vitest'\nimport { PlantSearch } from './PlantSearch'\n\nconst api = createApi()\nbeforeAll(() => api.listen({ onUnhandledFrame: 'error' }))\nafterEach(() => {\n  cleanup()\n  api.resetHandlers()\n})\nafterAll(() => api.close())\n\nit('shows an alert when the search fails', async () => {\n  api.use(http.get('*/api/plants', () =>\n    HttpResponse.text('service unavailable', { status: 503 })))\n  const user = userEvent.setup()\n  render(<PlantSearch />)\n  await user.type(screen.getByRole('searchbox'), 'fern')\n  const alert = await screen.findByRole('alert')\n  expect(alert).toHaveTextContent('Could not load plants')\n})",
+            "vi": "// @vitest-environment jsdom\nimport { render, screen, cleanup } from '@testing-library/react'\nimport userEvent from '@testing-library/user-event'\nimport { http, HttpResponse } from 'msw/http'\nimport { setupServer as createApi } from 'msw/node'\nimport { afterAll, afterEach, beforeAll, expect, it } from 'vitest'\nimport { PlantSearch } from './PlantSearch'\n\nconst api = createApi()\nbeforeAll(() => api.listen({ onUnhandledFrame: 'error' }))\nafterEach(() => {\n  cleanup()\n  api.resetHandlers()\n})\nafterAll(() => api.close())\n\nit('shows an alert when the search fails', async () => {\n  api.use(http.get('*/api/plants', () =>\n    HttpResponse.text('service unavailable', { status: 503 })))\n  const user = userEvent.setup()\n  render(<PlantSearch />)\n  await user.type(screen.getByRole('searchbox'), 'fern')\n  const alert = await screen.findByRole('alert')\n  expect(alert).toHaveTextContent('Could not load plants')\n})"
           }
         },
         {
           "lang": "text",
           "code": {
-            "en": "pull request (illustration)\n  install from lockfile\n  parallel: lint | typecheck | unit + component tests\n  build -> preview deploy (test API, no prod secrets)\n  Playwright on preview URL (isolated, web-first asserts)\n  red required check blocks merge only with branch protection\n\nmerge to main\n  one build -> artifact tagged by commit\n  deploy artifact to staging -> smoke test\n  approval -> promote same artifact to production\n  incident: roll back to last good artifact (data unchanged)",
-            "vi": "pull request (minh họa)\n  install from lockfile\n  parallel: lint | typecheck | unit + component tests\n  build -> preview deploy (test API, no prod secrets)\n  Playwright on preview URL (isolated, web-first asserts)\n  red required check blocks merge only with branch protection\n\nmerge to main\n  one build -> artifact tagged by commit\n  deploy artifact to staging -> smoke test\n  approval -> promote same artifact to production\n  incident: roll back to last good artifact (data unchanged)"
+            "en": "pull request (illustration)\n  install from lockfile\n  parallel: lint | typecheck | unit + component tests\n  build -> preview deploy (test API, no prod secrets)\n  Playwright on preview URL (isolated, web-first asserts)\n  red required check blocks merge with protection or ruleset\n\nmerge to main\n  one build -> artifact tagged by commit\n  deploy artifact to staging -> smoke test\n  approval -> promote same artifact to production\n  incident: roll back to last good artifact (data unchanged)",
+            "vi": "pull request (minh họa)\n  install from lockfile\n  parallel: lint | typecheck | unit + component tests\n  build -> preview deploy (test API, no prod secrets)\n  Playwright on preview URL (isolated, web-first asserts)\n  red required check blocks merge with protection or ruleset\n\nmerge to main\n  one build -> artifact tagged by commit\n  deploy artifact to staging -> smoke test\n  approval -> promote same artifact to production\n  incident: roll back to last good artifact (data unchanged)"
           }
         }
       ],
@@ -824,11 +824,11 @@
         },
         {
           "en": "Believing an MSW handler alone proves the backend contract.",
-          "vi": "Tưởng handler MSW một mình đã chứng minh contract backend."
+          "vi": "Tưởng chỉ cần handler MSW là đã chứng minh được contract với backend."
         },
         {
-          "en": "Expecting a red CI check to block merge without a branch protection rule.",
-          "vi": "Kỳ vọng CI đỏ tự chặn merge khi chưa có rule branch protection."
+          "en": "Expecting a red CI check to block merge without branch protection or a ruleset.",
+          "vi": "Kỳ vọng check CI đỏ tự chặn merge khi không có branch protection hay ruleset."
         }
       ],
       "selfCheck": [
@@ -848,8 +848,8 @@
             "vi": "Khi nào staging và production dùng chung một artifact frontend?"
           },
           "answer": {
-            "en": "When runtime config and secrets are read at deploy or run time. Baked `VITE_*` values force separate builds per environment.",
-            "vi": "Khi config runtime và secret được đọc lúc deploy hoặc chạy. Giá trị `VITE_*` bake sẵn buộc build riêng theo môi trường."
+            "en": "When environment values are read at run time, for example from a config file, not baked in at build time. The browser can see all of them, so secrets stay on the server. Baked `VITE_*` values that differ per environment force separate builds.",
+            "vi": "Khi giá trị theo môi trường được đọc lúc chạy, ví dụ từ file config, thay vì bake lúc build. Browser thấy được tất cả, nên secret phải nằm ở server. Giá trị `VITE_*` được bake và khác nhau giữa các môi trường buộc phải build riêng."
           }
         },
         {
@@ -858,8 +858,8 @@
             "vi": "Vì sao chạy Playwright trên URL preview, không chỉ localhost?"
           },
           "answer": {
-            "en": "The preview is the built app with CDN headers and env wiring close to production, so regressions in routing, assets or env show up before merge.",
-            "vi": "Preview là app đã build với header CDN và env gần production, nên lỗi routing, asset hoặc env lộ trước khi merge."
+            "en": "The preview is the built app on a real host with its own env wiring, so routing, asset or env regressions can show up before merge.",
+            "vi": "Preview là app đã build chạy trên host thật với env riêng, nên lỗi routing, asset hoặc env có thể lộ ra trước khi merge."
           }
         }
       ]
@@ -916,8 +916,8 @@
     {
       "id": "testing-delivery",
       "text": {
-        "en": "Explain the illustrated plant-search failure test and one gate in the example pull-request pipeline",
-        "vi": "Giải thích test lỗi plant-search minh họa và một cổng trong pipeline pull request ví dụ"
+        "en": "Explain the example failure test for the plant search and one check in the example pull-request pipeline",
+        "vi": "Giải thích test ví dụ cho trường hợp tìm cây bị lỗi, và một check trong pipeline pull request ví dụ"
       }
     }
   ],
@@ -1239,10 +1239,45 @@
     },
     {
       "title": {
-        "en": "The Practical Test Pyramid, Martin Fowler",
-        "vi": "The Practical Test Pyramid, Martin Fowler"
+        "en": "The Practical Test Pyramid, martinfowler.com",
+        "vi": "The Practical Test Pyramid, martinfowler.com"
       },
       "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+    },
+    {
+      "title": {
+        "en": "userEvent, Testing Library",
+        "vi": "userEvent, Testing Library"
+      },
+      "url": "https://testing-library.com/docs/user-event/intro"
+    },
+    {
+      "title": {
+        "en": "listen(), Mock Service Worker",
+        "vi": "listen(), Mock Service Worker"
+      },
+      "url": "https://mswjs.io/docs/api/setup-server/listen"
+    },
+    {
+      "title": {
+        "en": "jest-dom, Testing Library",
+        "vi": "jest-dom, Testing Library"
+      },
+      "url": "https://github.com/testing-library/jest-dom"
+    },
+    {
+      "title": {
+        "en": "Env Variables and Modes, Vite",
+        "vi": "Env Variables and Modes, Vite"
+      },
+      "url": "https://vite.dev/guide/env-and-mode"
+    },
+    {
+      "title": {
+        "en": "API, React Testing Library",
+        "vi": "API, React Testing Library"
+      },
+      "url": "https://testing-library.com/docs/react-testing-library/api/"
     }
   ]
 }
