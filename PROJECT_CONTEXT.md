@@ -50,6 +50,7 @@
 
 ## 8. Open items / status
 
+- Draft study pack `enterprise-frontend-interview` adds `pack.json` with role summary and lesson `how-to-use`; further lessons follow in later phases.
 - Study pack CI checks out the app validator from `interview-senior-fe` on `main`, rejects misplaced pack or topic paths and symlinks, runs `validate-study-packs.mjs`, and matches validator counts to tracked files. The workflow is on main; its zero-pack, one-pack and stray-path runs were shown when it was added. The job is optional on GitHub; the lead still requires a green run before merge.
 - Archived module metadata now has a seven-day validation rule and a local, review-only removal command. The script handles only an archived module file and its index row; KB entries, FDE, and Git history remain intact. Bot commands, web deletion, and jdcv contract alignment require later PRs and Parker's approval before merge.
 - Module index v2 records FDE without moving its version 1 source and includes one fictional fixture. The linked app PR must merge only after this data PR and Parker's approval. Module deletion, restore, live bot tokens and CV integration remain future work.
@@ -63,6 +64,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Add draft study pack skeleton `enterprise-frontend-interview` (jd-summary, how-to-use lesson).
 - 2027-01-01: Reword the repository description (README, PROJECT_CONTEXT).
 - 2027-01-01: Add **Validate study packs** workflow (app validator checkout, path and symlink guard, count check); README Study packs section.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text; fix COMMON_RULES link placeholder. Documentation only.
