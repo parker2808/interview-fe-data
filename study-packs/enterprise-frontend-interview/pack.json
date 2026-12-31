@@ -380,11 +380,11 @@
       "priority": "P0",
       "summary": {
         "en": "Put shareable filters in the URL, cache plant rows with TanStack Query, and keep unsaved curator notes in local state with an explicit dirty and conflict plan.",
-        "vi": "Đặt filter cần chia sẻ vào URL, cache hàng cây bằng TanStack Query, và giữ ghi chú chưa lưu của curator trong state local kèm kế hoạch dirty và xung đột rõ."
+        "vi": "Đặt filter cần chia sẻ vào URL, cache hàng cây bằng TanStack Query, giữ ghi chú chưa lưu của curator ở state local, có cách xử lý rõ khi dirty hoặc xung đột."
       },
       "explanation": {
-        "en": "Interviewers care whether you assign each field a source of truth and an update rate, not whether you can name one global library.\n\nIn the fictional garden catalogue, the curator filters **example** plant rows. Values such as `zone=orchid` and `page=2` live in the URL so a shared link restores the same view. Those same values belong in the TanStack Query key so one cache entry never serves two different lists.\n\nTanStack Query holds rows the API owns. `staleTime` decides when cached data is treated as old enough to refresh on focus or remount; `gcTime` decides how long an unused cache entry stays in memory after the last observer unmounts. They are independent. A successful POST does not refresh sibling screens until you invalidate matching queries or patch the cache from the mutation response.\n\nNotes in the side panel are client-only until save. When `refetchOnWindowFocus` returns newer rows, do not stomp a dirty draft. Changing the selected plant should prompt to discard or save first. `useContext` fits slow-changing values such as locale; passing a new object to `value` each parent render updates every consumer, and `memo` does not skip re-renders for children that still call `useContext`.\n\nMirroring query results in Zustand is allowed when you need offline UX or selectors Query does not provide, but you accept sync work. If you know Vue, `useAsyncData` with `refreshNuxtData` parallels Query; Pinia remains a reasonable home for drafts and selection.",
-        "vi": "Người phỏng vấn quan tâm bạn gán mỗi field một nguồn sự thật và nhịp cập nhật, không phải bạn gọi tên một thư viện global duy nhất.\n\nTrong danh mục cây giả định của vườn, curator lọc hàng cây **ví dụ**. Giá trị như `zone=orchid` và `page=2` nằm ở URL để link chia sẻ khôi phục cùng một view. Cùng các giá trị đó phải có trong query key của TanStack Query để một entry cache không phục vụ hai list khác nhau.\n\nTanStack Query giữ hàng mà API sở hữu. `staleTime` quyết định khi nào data cache được coi đủ cũ để refresh lúc focus hoặc mount lại; `gcTime` quyết định entry cache không dùng giữ trong RAM bao lâu sau khi observer cuối unmount. Hai thứ độc lập. POST thành công không làm mới màn khác cho đến khi bạn invalidate query khớp hoặc sửa cache từ response mutation.\n\nGhi chú ở panel bên là client-only đến khi lưu. Khi `refetchOnWindowFocus` trả hàng mới hơn, đừng ghi đè draft đang dirty. Đổi cây đang chọn nên hỏi bỏ hoặc lưu trước. `useContext` hợp giá trị đổi chậm như locale; truyền object mới vào `value` mỗi lần parent render làm mọi consumer cập nhật, và `memo` không bỏ re-render cho child vẫn gọi `useContext`.\n\nPhản chiếu kết quả query trong Zustand được phép khi bạn cần UX offline hoặc selector mà Query chưa có, nhưng bạn chấp nhận việc đồng bộ. Nếu bạn biết Vue, `useAsyncData` với `refreshNuxtData` song song Query; Pinia vẫn hợp cho draft và lựa chọn."
+        "en": "Interviewers care whether you assign each field a source of truth and an update rate, not whether you can name one global library.\n\nIn the fictional garden catalogue, the curator filters **example** plant rows. Values such as `zone=orchid` and `page=2` live in the URL so a shared link restores the same view. Those same values belong in the TanStack Query key so one cache entry never serves two different lists.\n\nTanStack Query holds rows the API owns. `staleTime` decides when cached data is treated as old enough to refresh on focus or remount; `gcTime` decides how long an unused cache entry stays in memory after the last observer unmounts. They are independent. A successful POST does not by itself refresh other queries. They can show old rows until a trigger such as remount or window focus refetches them, so invalidate matching queries or patch the cache from the mutation response.\n\nNotes in the side panel are client-only until save. When `refetchOnWindowFocus` returns newer rows, do not stomp a dirty draft. Changing the selected plant should prompt to discard or save first. `useContext` fits slow-changing values such as locale; passing a new object to `value` each parent render updates every consumer, and `memo` does not skip re-renders for children that still call `useContext`.\n\nMirroring query results in Zustand is allowed when you need offline UX or selectors Query does not provide, but you accept sync work. If you know Vue, `useAsyncData` with `refreshNuxtData` parallels Query; Pinia remains a reasonable home for drafts and selection.",
+        "vi": "Người phỏng vấn quan tâm bạn gán mỗi field một nguồn sự thật và nhịp cập nhật, không phải bạn gọi tên một thư viện global duy nhất.\n\nTrong danh mục cây giả định của vườn, curator lọc hàng cây **ví dụ**. Giá trị như `zone=orchid` và `page=2` nằm ở URL để link chia sẻ khôi phục cùng một view. Cùng các giá trị đó phải có trong query key của TanStack Query để một entry cache không phục vụ hai list khác nhau.\n\nTanStack Query giữ hàng mà API sở hữu. `staleTime` quyết định khi nào data cache được coi đủ cũ để refresh lúc focus hoặc mount lại; `gcTime` quyết định entry cache không dùng giữ trong RAM bao lâu sau khi observer cuối unmount. Hai thứ độc lập. POST thành công không tự làm mới các query khác. Chúng có thể vẫn hiện hàng cũ cho đến khi mount lại hoặc focus cửa sổ làm refetch, nên bạn hãy invalidate query khớp hoặc sửa cache từ response mutation.\n\nGhi chú ở panel bên là client-only đến khi lưu. Khi `refetchOnWindowFocus` trả hàng mới hơn, đừng ghi đè draft đang dirty. Đổi cây đang chọn nên hỏi bỏ hoặc lưu trước. `useContext` hợp giá trị đổi chậm như locale; truyền object mới vào `value` mỗi lần parent render làm mọi consumer cập nhật, và `memo` không bỏ re-render cho child vẫn gọi `useContext`.\n\nPhản chiếu kết quả query trong Zustand được phép khi bạn cần UX offline hoặc selector mà Query chưa có, nhưng bạn chấp nhận việc đồng bộ. Nếu bạn biết Vue, `useAsyncData` với `refreshNuxtData` song song Query; Pinia vẫn hợp cho draft và lựa chọn."
       },
       "keyPoints": [
         {
@@ -393,11 +393,11 @@
         },
         {
           "en": "`staleTime` controls freshness triggers; `gcTime` controls how long inactive cache entries remain.",
-          "vi": "`staleTime` điều khiển trigger độ tươi; `gcTime` giữ entry cache không dùng trong RAM."
+          "vi": "`staleTime` định lúc data thành cũ; `gcTime` định thời gian giữ entry không dùng."
         },
         {
           "en": "After a mutation succeeds, target queries with `invalidateQueries` or a cache update; writes alone do not refetch.",
-          "vi": "Sau mutation thành công, nhắm query bằng `invalidateQueries` hoặc cập nhật cache; chỉ ghi không tự refetch."
+          "vi": "Mutation thành công rồi thì gọi `invalidateQueries` đúng query hoặc sửa cache; chỉ ghi lên server không tự refetch."
         },
         {
           "en": "Split React Context providers by how often the value changes; avoid one object that mixes theme with live text.",
@@ -405,22 +405,22 @@
         },
         {
           "en": "Track draft dirty state, block silent overwrites on background refetch, and confirm before switching records.",
-          "vi": "Theo dõi dirty draft, chặn ghi đè nền, xác nhận trước khi đổi bản ghi."
+          "vi": "Theo dõi draft dirty, không để refetch nền âm thầm ghi đè, hỏi trước khi đổi bản ghi."
         }
       ],
       "codeExamples": [
         {
           "lang": "tsx",
           "code": {
-            "en": "function PlantCatalogue() {\n  const [params, setParams] = useSearchParams()\n  const filters = {\n    zone: params.get('zone') ?? '',\n    page: Number(params.get('page') ?? '1'),\n  }\n  const plants = useQuery({\n    queryKey: ['plants', filters],\n    queryFn: () => api.listPlants(filters),\n  })\n  const [draft, setDraft] = useState('')\n  const save = useMutation({\n    mutationFn: (p: { id: string; note: string }) => api.patch(p),\n    onSuccess: () => {\n      void queryClient.invalidateQueries({ queryKey: ['plants'] })\n    },\n  })\n  return (\n    <CatalogueTable\n      rows={plants.data}\n      draft={draft}\n      onDraft={setDraft}\n      onSave={save.mutate}\n      onFilters={setParams}\n    />\n  )\n}",
-            "vi": "function PlantCatalogue() {\n  const [params, setParams] = useSearchParams()\n  const filters = {\n    zone: params.get('zone') ?? '',\n    page: Number(params.get('page') ?? '1'),\n  }\n  const plants = useQuery({\n    queryKey: ['plants', filters],\n    queryFn: () => api.listPlants(filters),\n  })\n  const [draft, setDraft] = useState('')\n  const save = useMutation({\n    mutationFn: (p: { id: string; note: string }) => api.patch(p),\n    onSuccess: () => {\n      void queryClient.invalidateQueries({ queryKey: ['plants'] })\n    },\n  })\n  return (\n    <CatalogueTable\n      rows={plants.data}\n      draft={draft}\n      onDraft={setDraft}\n      onSave={save.mutate}\n      onFilters={setParams}\n    />\n  )\n}"
+            "en": "function PlantCatalogue() {\n  const [params, setParams] = useSearchParams() // React Router\n  const filters = {\n    zone: params.get('zone') ?? '',\n    page: Number(params.get('page') ?? '1'),\n  }\n  const plants = useQuery({\n    queryKey: ['plants', filters],\n    queryFn: () => api.listPlants(filters),\n  })\n  const [draft, setDraft] = useState('')\n  const queryClient = useQueryClient()\n  const save = useMutation({\n    mutationFn: (p: { id: string; note: string }) => api.patch(p),\n    onSuccess: () =>\n      queryClient.invalidateQueries({ queryKey: ['plants'] }),\n  })\n  return (\n    <CatalogueTable rows={plants.data} onFilters={setParams}\n      draft={draft} onDraft={setDraft} onSave={save.mutate} />\n  )\n}",
+            "vi": "function PlantCatalogue() {\n  const [params, setParams] = useSearchParams() // React Router\n  const filters = {\n    zone: params.get('zone') ?? '',\n    page: Number(params.get('page') ?? '1'),\n  }\n  const plants = useQuery({\n    queryKey: ['plants', filters],\n    queryFn: () => api.listPlants(filters),\n  })\n  const [draft, setDraft] = useState('')\n  const queryClient = useQueryClient()\n  const save = useMutation({\n    mutationFn: (p: { id: string; note: string }) => api.patch(p),\n    onSuccess: () =>\n      queryClient.invalidateQueries({ queryKey: ['plants'] }),\n  })\n  return (\n    <CatalogueTable rows={plants.data} onFilters={setParams}\n      draft={draft} onDraft={setDraft} onSave={save.mutate} />\n  )\n}"
           }
         }
       ],
       "diagrams": [
         {
-          "en": "URL filters -> query key\n        |\n        v\n   TanStack cache (rows)\n        ^\n        |\nlocal draft + selection",
-          "vi": "Filter URL -> query key\n        |\n        v\n   cache TanStack (hàng)\n        ^\n        |\ndraft local + lựa chọn"
+          "en": "URL filters -> query key\n        |\n        v\n   TanStack cache (rows)\n\nlocal draft + selection (separate)",
+          "vi": "Filter URL -> query key\n        |\n        v\n   cache TanStack (hàng)\n\ndraft local + lựa chọn (tách riêng)"
         }
       ],
       "commonMistakes": [
@@ -434,7 +434,7 @@
         },
         {
           "en": "One Context provider whose `value={{ theme, draft }}` recreates each render and taxes the catalogue grid.",
-          "vi": "Một provider Context với `value={{ theme, draft }}` tạo lại mỗi render và đánh thuế lưới danh mục."
+          "vi": "Một provider Context với `value={{ theme, draft }}` tạo object mới mỗi render, kéo lưới danh mục re-render theo."
         },
         {
           "en": "Letting a background refetch replace textarea content while the curator still has unsaved notes.",
@@ -477,17 +477,17 @@
     {
       "id": "design-system",
       "title": {
-        "en": "Design system basics",
-        "vi": "Design system chung"
+        "en": "Design system basics overview",
+        "vi": "Design system cơ bản"
       },
       "priority": "P0",
       "summary": {
         "en": "Grow a shared library from live screens: semantic tokens, typed primitives, accessible dialog behavior, and a semver release line with documented deprecations.",
-        "vi": "Nuôi thư viện chung từ màn ship: token ngữ nghĩa, primitive có type, dialog accessible, release semver kèm deprecation trong changelog."
+        "vi": "Xây thư viện chung dần từ màn đã ship: token ngữ nghĩa, primitive có type, dialog accessible, release semver có ghi rõ deprecation."
       },
       "explanation": {
         "en": "A design system is the shared visual and interaction layer your product teams import: color roles, typography, spacing, and vetted components instead of one-off buttons on every feature.\n\nExtract patterns from screens that already ship, such as the garden admin table and filter bar. Semantic tokens map roles like primary text or muted borders to CSS custom properties your team names and documents. That convention is not a single mandatory W3C design-token standard; it is your contract in code and docs.\n\nPrimitives such as Button, Input, and Dialog expose variants, sizes, and states through a typed props surface. Plant taxonomy labels or care-task status chips belong in feature composites, not on the base Button. Keep unstable props narrow and prefer composition when a second team needs the same layout.\n\nFor modal dialogs, follow the WAI-ARIA APG pattern: label the dialog, set `aria-modal=\"true\"`, trap keyboard focus inside, and return focus to the trigger on close. The attribute signals modality; it does not implement focus management by itself. APG describes recommended behavior; meeting it helps accessibility work but does not automatically equal a WCAG conformance certificate.\n\nRelease discipline: deprecate props with TypeScript `@deprecated` JSDoc, note replacements in the changelog, and bump semver when the public API breaks. SemVer majors track incompatible API changes; whether a visual tweak is major is a team policy you document. Accept RFCs for new primitives, require review for contrast and keyboard paths, and ship migration notes when you remove APIs.",
-        "vi": "Design system là lớp visual và tương tác dùng chung mà team product import: vai màu, typography, spacing và component đã kiểm thay cho nút tạm trên mọi feature.\n\nRút pattern từ màn đã ship, như bảng admin vườn và thanh filter. Token ngữ nghĩa ánh xạ vai như chữ primary hay viền muted sang CSS custom properties mà team bạn đặt tên và ghi trong tài liệu. Quy ước đó không phải một chuẩn design-token W3C bắt buộc duy nhất; đó là contract của bạn trong code và docs.\n\nPrimitive như Button, Input, Dialog lộ variant, size và state qua props có type. Nhãn phân loại cây hay chip trạng thái việc chăm sóc thuộc composite trong feature, không gắn lên Button gốc. Giữ props bất ổn hẹp và ưu tiên composition khi team thứ hai cần cùng layout.\n\nVới dialog modal, bám pattern WAI-ARIA APG: gắn nhãn dialog, đặt `aria-modal=\"true\"`, giữ focus bàn phím bên trong, và trả focus về trigger khi đóng. Thuộc tính báo modality; nó không tự triển khai quản lý focus. APG mô tả hành vi khuyến nghị; làm đúng giúp accessibility nhưng không tự bằng chứng chứng nhận WCAG.\n\nKỷ luật release: deprecate props bằng JSDoc `@deprecated` của TypeScript, ghi thay thế trong changelog, và tăng semver khi API public gãy. Major SemVer theo thay đổi API không tương thích; việc chỉnh visual có tính major là chính sách team bạn ghi rõ. Nhận RFC cho primitive mới, yêu cầu review contrast và đường bàn phím, và ship ghi chú migration khi gỡ API."
+        "vi": "Design system là lớp visual và tương tác dùng chung mà team product import: vai màu, typography, spacing và component đã kiểm thay cho nút tạm trên mọi feature.\n\nRút pattern từ màn đã ship, như bảng admin vườn và thanh filter. Token ngữ nghĩa ánh xạ vai như chữ primary hay viền muted sang CSS custom properties mà team bạn đặt tên và ghi trong tài liệu. Quy ước đó không phải một chuẩn design-token W3C bắt buộc duy nhất; đó là contract của bạn trong code và docs.\n\nPrimitive như Button, Input, Dialog lộ variant, size và state qua props có type. Nhãn phân loại cây hay chip trạng thái việc chăm sóc thuộc composite trong feature, không gắn lên Button gốc. Giữ props bất ổn hẹp và ưu tiên composition khi team thứ hai cần cùng layout.\n\nVới dialog modal, bám pattern WAI-ARIA APG: gắn nhãn dialog, đặt `aria-modal=\"true\"`, giữ focus bàn phím bên trong, và trả focus về trigger khi đóng. Thuộc tính báo modality; nó không tự triển khai quản lý focus. APG mô tả hành vi được khuyến nghị. Làm đúng theo đó giúp ích cho accessibility, nhưng không có nghĩa là bạn đã đạt conformance WCAG.\n\nKỷ luật release: deprecate props bằng JSDoc `@deprecated` của TypeScript, ghi thay thế trong changelog, và tăng semver khi API public gãy. SemVer tăng major khi API thay đổi không tương thích. Còn chỉnh visual có tính là major hay không thì team bạn tự quy định và ghi lại. Nhận RFC cho primitive mới, yêu cầu review contrast và đường bàn phím, và ship ghi chú migration khi gỡ API."
       },
       "keyPoints": [
         {
@@ -503,8 +503,8 @@
           "vi": "Dialog modal cần tiêu đề có nhãn, giữ focus, Escape để đóng, và trả focus về nút mở."
         },
         {
-          "en": "Measure adoption by imports in product routes and axe checks on primitives, not by story count alone.",
-          "vi": "Đo adoption bằng import trên route product và kiểm axe trên primitive, không chỉ đếm story."
+          "en": "Adoption is tracked by imports in product routes; axe checks run on primitives.",
+          "vi": "Adoption theo dõi qua import trên route product; kiểm axe chạy trên primitive."
         },
         {
           "en": "Publish semver releases, document deprecations in a minor before removal in a major.",
@@ -515,8 +515,8 @@
         {
           "lang": "tsx",
           "code": {
-            "en": "type ButtonProps = {\n  variant?: 'primary' | 'secondary' | 'ghost'\n  size?: 'sm' | 'md' | 'lg'\n  loading?: boolean\n  /** @deprecated Use `variant=\"danger\"` */\n  destructive?: boolean\n} & ButtonHTMLAttributes<HTMLButtonElement>\nexport function Button({\n  variant = 'primary',\n  size = 'md',\n  loading,\n  destructive,\n  ...rest\n}: ButtonProps) {\n  const v = destructive ? 'danger' : variant\n  return (\n    <button\n      type=\"button\"\n      data-variant={v}\n      data-size={size}\n      aria-busy={loading || undefined}\n      {...rest}\n    />\n  )\n}",
-            "vi": "type ButtonProps = {\n  variant?: 'primary' | 'secondary' | 'ghost'\n  size?: 'sm' | 'md' | 'lg'\n  loading?: boolean\n  /** @deprecated Use `variant=\"danger\"` */\n  destructive?: boolean\n} & ButtonHTMLAttributes<HTMLButtonElement>\nexport function Button({\n  variant = 'primary',\n  size = 'md',\n  loading,\n  destructive,\n  ...rest\n}: ButtonProps) {\n  const v = destructive ? 'danger' : variant\n  return (\n    <button\n      type=\"button\"\n      data-variant={v}\n      data-size={size}\n      aria-busy={loading || undefined}\n      {...rest}\n    />\n  )\n}"
+            "en": "type ButtonProps = {\n  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'\n  size?: 'sm' | 'md' | 'lg'\n  loading?: boolean\n  /** @deprecated Use `variant=\"danger\"` */\n  destructive?: boolean\n} & ButtonHTMLAttributes<HTMLButtonElement>\nexport function Button({\n  variant = 'primary',\n  size = 'md',\n  loading,\n  destructive,\n  ...rest\n}: ButtonProps) {\n  const v = destructive ? 'danger' : variant\n  return (\n    <button\n      type=\"button\"\n      data-variant={v}\n      data-size={size}\n      aria-busy={loading || undefined}\n      {...rest}\n    />\n  )\n}",
+            "vi": "type ButtonProps = {\n  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'\n  size?: 'sm' | 'md' | 'lg'\n  loading?: boolean\n  /** @deprecated Use `variant=\"danger\"` */\n  destructive?: boolean\n} & ButtonHTMLAttributes<HTMLButtonElement>\nexport function Button({\n  variant = 'primary',\n  size = 'md',\n  loading,\n  destructive,\n  ...rest\n}: ButtonProps) {\n  const v = destructive ? 'danger' : variant\n  return (\n    <button\n      type=\"button\"\n      data-variant={v}\n      data-size={size}\n      aria-busy={loading || undefined}\n      {...rest}\n    />\n  )\n}"
           }
         }
       ],
@@ -556,7 +556,7 @@
           },
           "answer": {
             "en": "APG documents interaction patterns for assistive technology; WCAG conformance covers broader success criteria across the whole interface.",
-            "vi": "APG ghi pattern tương tác cho assistive technology; conformance WCAG bao phạm vi tiêu chí thành công trên toàn giao diện."
+            "vi": "APG mô tả pattern tương tác cho assistive technology. Conformance WCAG xét nhiều tiêu chí hơn, trên toàn giao diện."
           }
         },
         {
@@ -722,10 +722,52 @@
     },
     {
       "title": {
-        "en": "15.6. Design system khác component của app (in Vietnamese)",
+        "en": "15.6. Design System vs App Components (in Vietnamese)",
         "vi": "15.6. Design system khác component của app"
       },
       "url": "/docs/vi/architecture#156-design-system-vs-component-cua-app"
+    },
+    {
+      "title": {
+        "en": "Query Keys, TanStack Query",
+        "vi": "Query Keys, TanStack Query"
+      },
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/query-keys"
+    },
+    {
+      "title": {
+        "en": "Invalidations from Mutations, TanStack Query",
+        "vi": "Invalidations from Mutations, TanStack Query"
+      },
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations"
+    },
+    {
+      "title": {
+        "en": "useContext, React",
+        "vi": "useContext, React"
+      },
+      "url": "https://react.dev/reference/react/useContext"
+    },
+    {
+      "title": {
+        "en": "refreshNuxtData, Nuxt",
+        "vi": "refreshNuxtData, Nuxt"
+      },
+      "url": "https://nuxt.com/docs/4.x/api/utils/refresh-nuxt-data"
+    },
+    {
+      "title": {
+        "en": "Semantic Versioning 2.0.0",
+        "vi": "Semantic Versioning 2.0.0"
+      },
+      "url": "https://semver.org/"
+    },
+    {
+      "title": {
+        "en": "JSDoc Reference, TypeScript",
+        "vi": "JSDoc Reference, TypeScript"
+      },
+      "url": "https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html"
     }
   ]
 }
