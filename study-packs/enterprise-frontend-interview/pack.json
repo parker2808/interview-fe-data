@@ -208,8 +208,8 @@
         {
           "lang": "text",
           "code": {
-            "en": "Situation: <what was happening>\nTask:\nAction:\nResult:\n<your metric>",
-            "vi": "Situation: <what was happening>\nTask:\nAction:\nResult:\n<your metric>"
+            "en": "Situation: <context you name>\nTask: <goal you owned>\nAction: <steps you took>\nResult: <user or team change>\nMetric: <value you measured>",
+            "vi": "Situation: <context you name>\nTask: <goal you owned>\nAction: <steps you took>\nResult: <user or team change>\nMetric: <value you measured>"
           }
         }
       ],
@@ -309,15 +309,15 @@
         {
           "lang": "tsx",
           "code": {
-            "en": "type Plant = { id: string; name: string }\ntype PlantRow =\n  | { status: 'loading' }\n  | { status: 'error'; message: string }\n  | { status: 'success'; rows: Plant[] }\nfunction upsertById<T extends { id: string }>(\n  list: T[],\n  row: T,\n): T[] {\n  return [...list.filter((r) => r.id !== row.id), row]\n}\n\nfunction PlantTable({ data }: { data: PlantRow }) {\n  if (data.status === 'loading') return <p>Loading…</p>\n  if (data.status === 'error') {\n    return <p role=\"alert\">{data.message}</p>\n  }\n  return (\n    <ul>\n      {data.rows.map((p) => (\n        <li key={p.id}>{p.name}</li>\n      ))}\n    </ul>\n  )\n}",
-            "vi": "type Plant = { id: string; name: string }\ntype PlantRow =\n  | { status: 'loading' }\n  | { status: 'error'; message: string }\n  | { status: 'success'; rows: Plant[] }\nfunction upsertById<T extends { id: string }>(\n  list: T[],\n  row: T,\n): T[] {\n  return [...list.filter((r) => r.id !== row.id), row]\n}\n\nfunction PlantTable({ data }: { data: PlantRow }) {\n  if (data.status === 'loading') return <p>Loading…</p>\n  if (data.status === 'error') {\n    return <p role=\"alert\">{data.message}</p>\n  }\n  return (\n    <ul>\n      {data.rows.map((p) => (\n        <li key={p.id}>{p.name}</li>\n      ))}\n    </ul>\n  )\n}"
+            "en": "type Tag = { tagId: string; title: string }\ntype TagView =\n  | { phase: 'pending' }\n  | { phase: 'failed'; detail: string }\n  | { phase: 'ready'; items: Tag[] }\nfunction replaceTag<T extends { tagId: string }>(\n  bag: T[],\n  next: T,\n): T[] {\n  const rest = bag.filter((x) => x.tagId !== next.tagId)\n  return [...rest, next]\n}\nfunction TagPanel({ view }: { view: TagView }) {\n  if (view.phase === 'pending') return <p>Waiting…</p>\n  if (view.phase === 'failed') {\n    return <p role=\"alert\">{view.detail}</p>\n  }\n  return (\n    <ol>\n      {view.items.map((t) => (\n        <li key={t.tagId}>{t.title}</li>\n      ))}\n    </ol>\n  )\n}",
+            "vi": "type Tag = { tagId: string; title: string }\ntype TagView =\n  | { phase: 'pending' }\n  | { phase: 'failed'; detail: string }\n  | { phase: 'ready'; items: Tag[] }\nfunction replaceTag<T extends { tagId: string }>(\n  bag: T[],\n  next: T,\n): T[] {\n  const rest = bag.filter((x) => x.tagId !== next.tagId)\n  return [...rest, next]\n}\nfunction TagPanel({ view }: { view: TagView }) {\n  if (view.phase === 'pending') return <p>Waiting…</p>\n  if (view.phase === 'failed') {\n    return <p role=\"alert\">{view.detail}</p>\n  }\n  return (\n    <ol>\n      {view.items.map((t) => (\n        <li key={t.tagId}>{t.title}</li>\n      ))}\n    </ol>\n  )\n}"
           }
         }
       ],
       "diagrams": [
         {
-          "en": "state/props change\n  |\n  v\nrender (call components)\n  |\n  v\nreconcile type + key\n  |\n  v\ncommit DOM patches",
-          "vi": "state/props đổi\n  |\n  v\nrender (gọi component)\n  |\n  v\nreconcile type + key\n  |\n  v\ncommit patch DOM"
+          "en": "props or state update\n  |\n  v\nrun component functions\n  |\n  v\nmatch by element type and key\n  |\n  v\napply minimal DOM updates",
+          "vi": "props hoặc state đổi\n  |\n  v\nchạy hàm component\n  |\n  v\nkhớp theo type element và key\n  |\n  v\ncập nhật DOM tối thiểu"
         }
       ],
       "commonMistakes": [
