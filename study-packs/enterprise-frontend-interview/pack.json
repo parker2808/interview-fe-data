@@ -863,6 +863,200 @@
           }
         }
       ]
+    },
+    {
+      "id": "design-handoff",
+      "title": {
+        "en": "Design handoff and UX acceptance",
+        "vi": "Bàn giao design và nghiệm thu UX"
+      },
+      "priority": "P1",
+      "summary": {
+        "en": "Ship screens from a handoff that lists every UX state, responsive rules and accessibility notes, then accept work by outcome rather than pixel parity alone.",
+        "vi": "Triển khai từ bàn giao có đủ state UX, rule responsive và ghi chú a11y, nghiệm thu theo kết quả dùng, không chỉ so pixel."
+      },
+      "explanation": {
+        "en": "In the garden **example**, a care-task queue ships from ready-for-dev design files. A useful handoff names the user goal, lists loading, empty, error and no-access states with copy, and shows how filters and pagination behave on a narrow viewport. Treat exported CSS as a hint: you still implement states in code and keep spacing consistent with the design system lesson.\n\nResponsive work starts from content, not one fixed canvas width. Plan breakpoints where the task table switches from stacked filters to a toolbar, and where a wide table keeps horizontal scroll inside the table while titles and search still reflow. WCAG **1.4.10 Reflow** expects content to work at **320 CSS pixels** width without two-dimensional scrolling for body text; a data table may scroll sideways while its page chrome reflows. **1.4.1 Use of Color** (Level A) means status such as overdue watering must not rely on hue alone. Pair color with text, icons or patterns, as in the accessibility lesson.\n\nUX acceptance checks whether a gardener can claim a task, recover from API failure and complete the flow with keyboard and screen reader support. That is broader than matching a static mock. When you and design disagree, restate the shared outcome, propose an alternative interaction or phase, and record the decision in the ticket so it does not reopen as taste.",
+        "vi": "Trong **ví dụ** vườn, hàng chờ việc chăm sóc được ship từ file design đánh dấu sẵn sàng cho dev. Bộ bàn giao hữu ích nêu mục tiêu người dùng, liệt kê state loading, empty, error và no-access kèm copy, và mô tả filter cùng phân trang trên viewport hẹp. Công cụ có thể hiện token, link component và diff thay đổi; tính năng phụ thuộc gói design. Coi CSS export là gợi ý: bạn vẫn code state trong app và giữ khoảng cách khớp bài design system.\n\nResponsive bắt đầu từ nội dung, không chỉ một khung cố định. Lên breakpoint nơi bảng việc chuyển từ filter xếp dọc sang toolbar, và nơi bảng rộng giữ scroll ngang trong bảng trong khi tiêu đề và ô tìm vẫn reflow. WCAG **1.4.10 Reflow** yêu cầu nội dung dùng được ở **320 CSS pixel** mà phần chữ không cần scroll hai chiều; bảng dữ liệu có thể scroll ngang còn khung trang vẫn reflow. **1.4.1 Use of Color** (Level A) nghĩa là trạng thái như quá hạn tưới không chỉ dựa vào màu. Kết hợp màu với chữ, icon hoặc pattern, như bài accessibility.\n\nNghiệm thu UX kiểm tra người làm vườn có nhận việc, phục hồi khi API lỗi và hoàn thành luồng bằng bàn phím và screen reader hay không. Phạm vi đó rộng hơn so khớp mock tĩnh. Khi bạn và design không đồng ý, nêu lại kết quả chung, đề xuất tương tác hoặc giai đoạn thay thế, và ghi quyết định vào ticket để không mở lại như gu cá nhân. Frontend chịu chi tiết triển khai; design giữ ý định trải nghiệm cho đến khi product quyết khác."
+      },
+      "keyPoints": [
+        {
+          "en": "Handoff lists every UX state with copy, not only the happy path mock.",
+          "vi": "Bàn giao liệt kê mọi state UX kèm copy, không chỉ mock đường thuận."
+        },
+        {
+          "en": "Reflow at 320px applies to page chrome; tables may scroll horizontally inside their box.",
+          "vi": "Reflow 320px áp khung trang; bảng có thể scroll ngang trong vùng của bảng."
+        },
+        {
+          "en": "Status must not use color alone; add text or icons for overdue and error rows.",
+          "vi": "Trạng thái không chỉ dùng màu; thêm chữ hoặc icon cho hàng quá hạn và lỗi."
+        },
+        {
+          "en": "Acceptance tests user outcomes and keyboard paths, not screenshot diff alone.",
+          "vi": "Nghiệm thu theo kết quả dùng và bàn phím, không chỉ so ảnh."
+        },
+        {
+          "en": "Record design disagreements as a product decision tied to a stated goal.",
+          "vi": "Ghi bất đồng design như quyết định sản phẩm gắn mục tiêu đã nêu."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "type ScreenState = 'loading' | 'empty' | 'error' | 'noAccess'\n\nconst designed = {\n  loading: 'Placeholder rows keep the table height',\n  empty: 'No care tasks yet, with a create action',\n  error: 'Reason and a retry button',\n  noAccess: 'Who can grant access',\n} satisfies Record<ScreenState, string>",
+            "vi": "type ScreenState = 'loading' | 'empty' | 'error' | 'noAccess'\n\nconst designed = {\n  loading: 'Placeholder rows keep the table height',\n  empty: 'No care tasks yet, with a create action',\n  error: 'Reason and a retry button',\n  noAccess: 'Who can grant access',\n} satisfies Record<ScreenState, string>"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Shipping only the default mock without empty, error or permission screens.",
+          "vi": "Chỉ ship mock mặc định, thiếu màn empty, error hoặc quyền truy cập."
+        },
+        {
+          "en": "Letting the whole page scroll sideways at 320px because the table is wide.",
+          "vi": "Để cả trang scroll ngang ở 320px vì bảng rộng, thay vì giới hạn scroll trong bảng."
+        },
+        {
+          "en": "Marking a red row overdue with no text label or icon beside the color.",
+          "vi": "Đánh dấu hàng quá hạn chỉ bằng màu đỏ, không có nhãn chữ hoặc icon."
+        },
+        {
+          "en": "Closing a design debate with \"match the Figma\" instead of a written outcome.",
+          "vi": "Chốt tranh luận design bằng \"khớp Figma\" thay vì ghi kết quả mong muốn."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "What belongs in a care-task handoff beyond the main screen mock?",
+            "vi": "Bộ bàn giao việc chăm sóc cần gì ngoài mock màn chính?"
+          },
+          "answer": {
+            "en": "Named UX states with copy, responsive behavior for filters and the table, accessibility notes such as non-color status, and how error and no-access recover.",
+            "vi": "State UX có copy, hành vi responsive cho filter và bảng, ghi chú accessibility như trạng thái không chỉ màu, và cách phục hồi lỗi hoặc thiếu quyền."
+          }
+        },
+        {
+          "question": {
+            "en": "Why can a wide plant table scroll horizontally while Reflow still passes?",
+            "vi": "Vì sao bảng cây rộng có thể scroll ngang mà vẫn đạt Reflow?"
+          },
+          "answer": {
+            "en": "Reflow targets page content at 320px; a table may need two-dimensional scroll inside its region while headings, search and pagination still reflow without horizontal page scroll.",
+            "vi": "Reflow nhắm nội dung trang ở 320px; bảng có thể cần scroll hai chiều trong vùng riêng trong khi tiêu đề, tìm kiếm và phân trang vẫn reflow, trang không scroll ngang."
+          }
+        },
+        {
+          "question": {
+            "en": "How should you close a disagreement about queue layout?",
+            "vi": "Bạn nên chốt bất đồng về layout hàng chờ thế nào?"
+          },
+          "answer": {
+            "en": "State the user outcome both sides want, offer a phased or alternate interaction if needed, and log the product decision so the thread does not reopen as subjective taste.",
+            "vi": "Nêu kết quả người dùng cả hai bên muốn, đề xuất tương tác thay hoặc theo giai đoạn nếu cần, và ghi quyết định sản phẩm để thread không mở lại như gu chủ quan."
+          }
+        }
+      ]
+    },
+    {
+      "id": "work-lists",
+      "title": {
+        "en": "Large work lists and shared editing",
+        "vi": "Danh sách việc lớn và chỉnh sửa chung"
+      },
+      "priority": "P1",
+      "summary": {
+        "en": "Model assignment and atomic claims on the server, detect concurrent edits with precondition headers, and keep bulk selection honest across pages and filters.",
+        "vi": "Gán việc và claim nguyên tử trên server, phát hiện sửa trùng bằng header điều kiện, và tách rõ chọn theo trang với chọn theo filter."
+      },
+      "explanation": {
+        "en": "The garden **example** care queue can hold thousands of open tasks. Rendering rules sit in the **large-datasets** lesson; here the focus is roles, writes and selection. Gardeners need assignees, claim, and a notes panel. Listing rows does not lock a record: two people can open the same task unless the API enforces exclusivity.\n\nClaiming must be atomic on the server. Disabling the claim button after click does not stop a second tab. Return **409 Conflict** when the task is already taken, and refresh the row from the server. PATCH with an **If-Match** header carrying the last **ETag** prevents lost updates: strong comparison fails with **412** when another save landed first, and **428** when the client sent no precondition. Weak `W/` tags do not satisfy If-Match. Pair this with the draft rules in **state-management**: background refetch must not overwrite a dirty textarea; show merge or reload when 412 fires.\n\nBulk workflows need stable row ids via `getRowId`, not array index. \"Select this page\" and \"select all matching filter\" are different sets; the selected row model only knows loaded rows. A bulk assign can partially fail: report counts and leave failed ids selected. Destructive deletes benefit from confirm or reversible steps; WCAG **3.3.4 Error Prevention** (AA) expects checks or reversal for legal or financial data. Undo after a committed DELETE needs server support; it is not the same as dismissing a confirm dialog.",
+        "vi": "Hàng chờ chăm sóc **ví dụ** của vườn có thể có hàng nghìn việc mở. Quy tắc render nằm ở bài **large-datasets**; ở đây tập trung vai trò, ghi và chọn. Người làm vườn cần người được gán, thao tác claim và panel ghi chú. Liệt kê hàng không khóa bản ghi: hai người vẫn mở cùng việc nếu API không ép độc quyền.\n\nClaim phải nguyên tử trên server. Tắt nút claim sau click không chặn tab thứ hai. Trả **409 Conflict** khi việc đã được nhận, rồi làm mới hàng từ server. PATCH kèm header **If-Match** mang **ETag** cuối chặn ghi đè lặng: server so tag kiểu strong, trả **412** khi đã có lưu khác trước, và **428** khi client không gửi điều kiện. Tag weak `W/` không thỏa If-Match. Kết hợp với draft trong **state-management**: refetch nền không ghi đè textarea dirty; hiện gộp hoặc tải lại khi gặp 412.\n\nLuồng hàng loạt cần id hàng ổn định qua `getRowId`, không dùng chỉ số mảng, như tài liệu TanStack Table. \"Chọn trang này\" và \"chọn mọi bản khớp filter\" là hai tập khác; row model đã chọn chỉ biết hàng đã tải. Gán hàng loạt có thể lỗi một phần: báo số lượng và giữ id lỗi đang chọn. Xóa phá hủy nên có xác nhận hoặc bước hoàn tác; WCAG **3.3.4 Error Prevention** (AA) yêu cầu kiểm tra hoặc đảo cho dữ liệu pháp lý hoặc tài chính, và kỷ luật tương tự giúp hàng chờ vận hành. Undo phía client sau DELETE thành công cần server hoặc cửa sổ soft-delete; không giống hủy hộp thoại xác nhận."
+      },
+      "keyPoints": [
+        {
+          "en": "Server decides claims; 409 means another gardener already owns the task row.",
+          "vi": "Server quyết claim; 409 nghĩa là người khác đã nhận hàng việc đó."
+        },
+        {
+          "en": "Send If-Match with the last ETag; 412 signals reload or merge, 428 means add a precondition.",
+          "vi": "Gửi If-Match với ETag cuối; 412 báo tải lại hoặc gộp, 428 nghĩa là thiếu điều kiện."
+        },
+        {
+          "en": "Store selected task ids, not row objects; set `getRowId` when pages change.",
+          "vi": "Lưu id việc được chọn, không lưu object hàng; đặt `getRowId` khi đổi trang."
+        },
+        {
+          "en": "Page selection differs from all filtered rows; bulk actions can succeed partly.",
+          "vi": "Chọn trang khác chọn hết theo filter; bulk có thể thành công một phần."
+        },
+        {
+          "en": "Confirm or reversibility for mass delete; undo after commit needs API support.",
+          "vi": "Xác nhận hoặc đảo cho xóa hàng loạt; undo sau commit cần API."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "async function saveTask(id: string, note: string, etag: string) {\n  const res = await fetch(`/api/care-tasks/${id}`, {\n    method: 'PATCH',\n    headers: { 'Content-Type': 'application/json', 'If-Match': etag },\n    body: JSON.stringify({ note }),\n  })\n  if (res.status === 412) return { kind: 'changed' } as const\n  if (!res.ok) return { kind: 'failed' } as const\n  return { kind: 'saved', etag: res.headers.get('ETag') } as const\n}",
+            "vi": "async function saveTask(id: string, note: string, etag: string) {\n  const res = await fetch(`/api/care-tasks/${id}`, {\n    method: 'PATCH',\n    headers: { 'Content-Type': 'application/json', 'If-Match': etag },\n    body: JSON.stringify({ note }),\n  })\n  if (res.status === 412) return { kind: 'changed' } as const\n  if (!res.ok) return { kind: 'failed' } as const\n  return { kind: 'saved', etag: res.headers.get('ETag') } as const\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Treating disable claim on the button as mutual exclusion without a server check.",
+          "vi": "Coi tắt nút claim là loại trừ lẫn nhau dù server không kiểm tra."
+        },
+        {
+          "en": "Sending PATCH without If-Match and expecting ETag alone to block conflicts.",
+          "vi": "Gửi PATCH không If-Match rồi kỳ vọng chỉ ETag đã chặn xung đột."
+        },
+        {
+          "en": "Using row index as selection id so checks break after sort or page change.",
+          "vi": "Dùng chỉ số hàng làm id chọn nên checkbox sai sau sort hoặc đổi trang."
+        },
+        {
+          "en": "Assuming select-all on the current page covers every matching task in the filter.",
+          "vi": "Tưởng chọn tất cả trên trang hiện tại gồm mọi việc khớp filter."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why is 409 not the same as 412 on the care-task API?",
+            "vi": "Vì sao 409 không giống 412 trên API việc chăm sóc?"
+          },
+          "answer": {
+            "en": "409 means the request conflicts with current resource state, such as an already claimed task. 412 means the If-Match precondition failed because the stored version changed since the client loaded it.",
+            "vi": "409 nghĩa là request xung đột với trạng thái hiện tại, ví dụ việc đã được claim. 412 nghĩa là điều kiện If-Match sai vì phiên bản trên server đã đổi sau khi client tải."
+          }
+        },
+        {
+          "question": {
+            "en": "What should happen after saveTask returns `{ kind: 'changed' }`?",
+            "vi": "Sau khi saveTask trả `{ kind: 'changed' }` nên làm gì?"
+          },
+          "answer": {
+            "en": "Show that someone else saved first, offer to reload the server note or merge carefully, and do not silently overwrite the user's draft per the state-management split.",
+            "vi": "Báo đã có người lưu trước, gợi ý tải lại ghi chú server hoặc gộp cẩn thận, và không âm thầm ghi đè draft của user theo cách tách ở bài state-management."
+          }
+        },
+        {
+          "question": {
+            "en": "When does bulk delete need more than a single confirm modal?",
+            "vi": "Khi nào xóa hàng loạt cần hơn một modal xác nhận?"
+          },
+          "answer": {
+            "en": "When operations are hard to reverse or regulated: show what will delete, allow review, and plan server-side reversal or audit if undo must work after commit, as WCAG 3.3.4 expects for high-impact data.",
+            "vi": "Khi thao tác khó đảo hoặc bị ràng buộc: cho xem sẽ xóa gì, cho rà soát, và có kế hoạch đảo hoặc audit phía server nếu undo phải hoạt động sau commit, như WCAG 3.3.4 với dữ liệu tác động cao."
+          }
+        }
+      ]
     }
   ],
   "knowledgeBaseRefs": [],
@@ -918,6 +1112,20 @@
       "text": {
         "en": "Explain the example failure test for the plant search and one check in the example pull-request pipeline",
         "vi": "Giải thích test ví dụ cho trường hợp tìm cây bị lỗi, và một check trong pipeline pull request ví dụ"
+      }
+    },
+    {
+      "id": "design-handoff",
+      "text": {
+        "en": "Walk the garden handoff checklist: four UX states, reflow at 320px and one non-color status pattern",
+        "vi": "Đi checklist bàn giao vườn: bốn state UX, reflow 320px và một pattern trạng thái không chỉ màu"
+      }
+    },
+    {
+      "id": "work-lists",
+      "text": {
+        "en": "Trace claim 409, PATCH with If-Match and 412, and how page selection differs from all filtered tasks",
+        "vi": "Vẽ luồng claim 409, PATCH có If-Match và 412, và khác nhau giữa chọn trang với mọi việc khớp filter"
       }
     }
   ],
@@ -1278,6 +1486,62 @@
         "vi": "API, React Testing Library"
       },
       "url": "https://testing-library.com/docs/react-testing-library/api/"
+    },
+    {
+      "title": {
+        "en": "3.4. Responsive design strategy (in Vietnamese)",
+        "vi": "3.4. Chiến lược thiết kế responsive"
+      },
+      "url": "/docs/vi/css-layout#34-responsive-design-strategy"
+    },
+    {
+      "title": {
+        "en": "3.6. Intrinsic sizing and overflow (in Vietnamese)",
+        "vi": "3.6. Kích thước intrinsic và overflow"
+      },
+      "url": "/docs/vi/css-layout#36-intrinsic-sizing-va-overflow"
+    },
+    {
+      "title": {
+        "en": "WCAG 2.2: Reflow",
+        "vi": "WCAG 2.2: Reflow"
+      },
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+    },
+    {
+      "title": {
+        "en": "WCAG 2.2: Use of Color",
+        "vi": "WCAG 2.2: Use of Color"
+      },
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+    },
+    {
+      "title": {
+        "en": "16.4. Large dashboard design example (in Vietnamese)",
+        "vi": "16.4. Ví dụ thiết kế dashboard lớn"
+      },
+      "url": "/docs/vi/system-design#164-vi-du-thiet-ke-dashboard-lon"
+    },
+    {
+      "title": {
+        "en": "MDN: If-Match",
+        "vi": "MDN: If-Match"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match"
+    },
+    {
+      "title": {
+        "en": "TanStack Table: Row Selection",
+        "vi": "TanStack Table: Row Selection"
+      },
+      "url": "https://tanstack.com/table/latest/docs/framework/react/guide/row-selection"
+    },
+    {
+      "title": {
+        "en": "WCAG 2.2: Error Prevention (Legal, Financial, Data)",
+        "vi": "WCAG 2.2: Error Prevention (Legal, Financial, Data)"
+      },
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html"
     }
   ]
 }
