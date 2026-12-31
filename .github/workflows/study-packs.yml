@@ -1,0 +1,60 @@
+name: Validate study packs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  study-packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out content
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: content
+          persist-credentials: false
+      - name: Check out the app validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: parker2808/interview-senior-fe
+          ref: main
+          path: app
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            schema
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Validate study packs
+        shell: bash
+        run: |
+          git -C app rev-parse HEAD
+          files=$(git -C content -c core.quotepath=off ls-files)
+          pack='^study-packs/[a-z0-9]+(-[a-z0-9]+)*/pack\.json$'
+          topic='^study-topics/[a-z0-9]+(-[a-z0-9]+)*\.json$'
+          own='^\.github/workflows/study-packs\.yml$'
+          stray=$(printf '%s\n' "$files" |
+            { grep -Ei '(^|/)\.?packs?([^a-z/][^/]*)?\.json|study[-_ ./]*(pack|topic)' || true; } |
+            { grep -Ev "$pack|$topic|$own" || true; })
+          links=$(git -C content ls-files -s -- study-packs study-topics | { grep '^120000' || true; })
+          if [ -n "$stray$links" ]; then
+            printf '%s\n' "$stray" "$links"
+            echo "::error::study pack or topic files outside the allowed paths, or a symlink"
+            exit 1
+          fi
+          packs=$(printf '%s\n' "$files" | { grep -Ec "$pack" || true; })
+          topics=$(printf '%s\n' "$files" | { grep -Ec "$topic" || true; })
+          out=$(node app/scripts/validate-study-packs.mjs content)
+          echo "$out"
+          want="study packs: ${packs} pack(s), ${topics} topic(s)"
+          if ! printf '%s\n' "$out" | grep -F "$want" >/dev/null; then
+            echo "::error::expected ${want}"
+            exit 1
+          fi
