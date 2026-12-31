@@ -63,6 +63,8 @@ scripts/sync-practice-index.mjs # rebuild practice/index.json from meta + steps
 
 ## Study packs
 
+The pack `enterprise-frontend-interview` is a draft in progress.
+
 Each pack lives at `study-packs/<slug>/pack.json`; topic files use `study-topics/<id>.json`.
 
 The **Validate study packs** workflow checks that every tracked pack or topic path matches those layouts (no stray names, no symlinks under `study-packs` or `study-topics`), then runs the interview app’s `validate-study-packs.mjs` on this tree and requires the reported pack and topic counts to match.
