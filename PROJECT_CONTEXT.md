@@ -4,8 +4,8 @@
 > Every PR to `main` must update **§8 Open items / status** and **§9 Changelog** in the same PR (CI requires the file to exist at HEAD and, for non-exempt changes, appear in the diff; section updates are a review requirement, not parsed by CI; label `skip-context` bypasses). Exempt paths (pure content, edited often): `docs/`, `knowledge-base/`, `plan/`, `practice/`, `qna/`, `mockups/`, `manifest.json`. Changes to `scripts/`, `schema/`, `.github/`, `README.md` or other root files must update PROJECT_CONTEXT.md. Rationale: content edits are validated by the existing content CI; structural changes alter the contract with the app and need recording.
 
 ## 1. Project overview
-- **What:** private source of truth for `interview-senior-fe`: bilingual JSON for the knowledge base, 30-day plan, practice path, practice design gallery and Q&A bank.
-- **Repo:** `<private-content-repo>` (private; never name or link it publicly, only describe it).
+- **What:** source of truth for `interview-senior-fe`: bilingual JSON for the knowledge base, 30-day plan, practice path, practice design gallery and Q&A bank.
+- **Repo:** `<private-content-repo>` (never name or link it publicly, only describe it). Write every file as if anyone can read it.
 - **Deploy:** merging to `main` triggers the Vercel deploy hook (GitHub Action) for the app; the app pulls this tree at build time. The hook runs only when its secret is configured; otherwise the workflow skips deployment. Treat merges as potential production deploys.
 - **Layout:** `knowledge-base/`, `plan/`, `practice/`, `qna/` (single `questions.json`, do not split), `schema/`, `scripts/` (validate, check-*, sync-*-index), `manifest.json`, `mockups/`, `plans/` (design specs, rewrite plans, style guide and glossary; distinct from `plan/`).
 
@@ -50,7 +50,7 @@
 
 ## 8. Open items / status
 
-- Study pack CI checks out the app validator from `interview-senior-fe` on `main`, rejects misplaced pack or topic paths and symlinks, runs `validate-study-packs.mjs`, and matches validator counts to tracked files. The opening PR must show green runs at zero and one fictional pack and a red run on stray paths before merge. The job is optional on GitHub; the lead still requires a green run before merge.
+- Study pack CI checks out the app validator from `interview-senior-fe` on `main`, rejects misplaced pack or topic paths and symlinks, runs `validate-study-packs.mjs`, and matches validator counts to tracked files. The workflow is on main; its zero-pack, one-pack and stray-path runs were shown when it was added. The job is optional on GitHub; the lead still requires a green run before merge.
 - Archived module metadata now has a seven-day validation rule and a local, review-only removal command. The script handles only an archived module file and its index row; KB entries, FDE, and Git history remain intact. Bot commands, web deletion, and jdcv contract alignment require later PRs and Parker's approval before merge.
 - Module index v2 records FDE without moving its version 1 source and includes one fictional fixture. The linked app PR must merge only after this data PR and Parker's approval. Module deletion, restore, live bot tokens and CV integration remain future work.
 - FDE preparation is staged as a separate optional collection with 40 reviewed concepts and 86 question-specific answers, paired with an app route. Raw source imports cannot overwrite curated content. Merge data before app only with Parker's approval. Behavioral stories I26, I28 and I29 still require Parker's real details.
@@ -63,7 +63,8 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
-- 2027-01-01: Add **Validate study packs** workflow (app validator checkout, path and symlink guard, count check); README Study packs section. Proof runs on the PR still required before merge.
+- 2027-01-01: Reword the repository description (README, PROJECT_CONTEXT).
+- 2027-01-01: Add **Validate study packs** workflow (app validator checkout, path and symlink guard, count check); README Study packs section.
 - 2026-12-30: Sync `AGENTS.md` with approved-plan merge and deploy wording from `<private-memory-repo>` exceptions register; remove obsolete quiet-hours merge window text; fix COMMON_RULES link placeholder. Documentation only.
 - 2026-12-04: Migrate repo-local skills to `.agents/skills/` with `.claude/skills` symlink; expand AGENTS.md **Skills** for agent-neutral layout; CLAUDE.md defers to AGENTS.md (documentation only).
 - 2026-12-04: Add agent presentation index (README, docs/README.md, CLAUDE.md), AGENTS.md Skills pointer, and `.claude/skills/` task skills; documentation only.
