@@ -1264,21 +1264,21 @@
         "vi": "Tách widget dashboard khi API lỗi một phần, ghép chart dễ tiếp cận với bảng và tóm tắt chữ, và phân biệt lớp cache khi số đọc được làm mới."
       },
       "explanation": {
-        "en": "In the garden **example**, curators open a soil-moisture dashboard that pulls several readings APIs in parallel. Interview answers should cover partial failure, per-widget loading, accessible charts and honest cache behaviour.\n\nSplit the screen into widgets and isolate failures so one chart exception does not blank the whole layout. React **Suspense** reveals each boundary tree together; nested boundaries can stage in steps. It does not treat data fetched inside an Effect or event handler as suspendable. While the chart lazy-loads, keep the **table** and summary visible and show an updated-at time.\n\nWhen many requests run at once, **Promise.allSettled** waits until every input settles and returns status with value or reason in input order. **Promise.all** stops at the first rejection. Map fulfilled widgets to content and rejected ones to inline errors so one **example** 500 does not wipe siblings.\n\nComplex charts are non-text content. WCAG **1.4.11 Non-text Contrast** (AA) needs at least 3:1 for graphic parts required to understand the chart unless those parts are essential or the same information is available another way, such as a following table or text labels. WAI guidance for complex images uses a short identification plus a longer description; a table can carry the long description.\n\nServer cache headers and client query cache differ; stale readings after refetch keep prior numbers until fresh data arrives. Reserve skeleton height so the layout does not jump.",
-        "vi": "Trong **ví dụ** vườn, người phụ trách mở dashboard độ ẩm đất và gọi song song nhiều API số đọc. Khi trả lời phỏng vấn, bạn nên nói được lỗi một phần, loading theo widget, biểu đồ dễ tiếp cận và hành vi cache trung thực.\n\nTách màn hình thành widget và giới hạn lỗi riêng để một chart ném lỗi không xóa trắng cả layout. React **Suspense** hiện cả cây trong một boundary cùng lúc; boundary lồng nhau có thể hiện theo bước. Nó không coi dữ liệu fetch trong Effect hay event handler là có thể suspend. Khi chart lazy-load, giữ **bảng** và tóm tắt, kèm thời điểm cập nhật.\n\nKhi chạy nhiều request cùng lúc, **Promise.allSettled** chờ mọi input kết thúc và trả status kèm value hoặc reason theo thứ tự input. **Promise.all** dừng ở rejection đầu tiên. Gắn widget fulfilled với nội dung và widget rejected với lỗi inline để một **ví dụ** 500 không xóa widget còn lại.\n\nChart phức tạp là nội dung không phải chữ. WCAG **1.4.11 Non-text Contrast** (AA) cần tối thiểu 3:1 cho phần đồ họa cần để hiểu chart, trừ khi phần đó thiết yếu hoặc cùng thông tin có ở chỗ khác, như bảng ngay sau đồ hoặc nhãn chữ. Hướng dẫn WAI cho ảnh phức tạp dùng nhận diện ngắn và mô tả dài; bảng có thể mang mô tả dài.\n\nHeader cache server và cache query client là hai lớp khác nhau; số đọc cũ sau refetch giữ số cũ cho đến khi có dữ liệu mới. Skeleton cần chiều cao cố định để layout không nhảy."
+        "en": "In the garden **example**, curators open a soil-moisture dashboard that calls several readings APIs in parallel. Cover partial failure, per-widget loading, accessible charts and caching.\n\nGive each widget its own **error boundary** so a render error in one chart does not blank the layout; it does not catch errors from event handlers or most asynchronous code. **Suspense** handles waiting, not errors, and does not detect data fetched in an Effect or event handler. Keep the **table** and summary outside the lazy chart boundary and show an updated-at time.\n\n**Promise.allSettled** waits for every input and returns outcomes in input order; **Promise.all** rejects at the first rejection. **fetch** does not reject on a **500**, so each request helper must throw when **response.ok** is false. To show each widget as soon as its data arrives, load it separately.\n\nWCAG **1.4.11 Non-text Contrast** (AA) asks for at least 3:1 against adjacent colors for graphic parts required to understand a chart, except where a particular presentation is essential. A part is not required when the same information is available another way, such as a following table or text labels. WAI advises a short identification plus a long description for complex images; a table can be part of that description.\n\nServer cache headers and the client query cache are separate layers. During a refetch, keep the previous readings on screen until new data arrives, and reserve skeleton height so the layout does not jump.",
+        "vi": "Trong **ví dụ** vườn, người phụ trách mở dashboard độ ẩm đất và gọi song song nhiều API số đọc. Bạn nên nói được lỗi một phần, loading theo widget, biểu đồ dễ tiếp cận và cache.\n\nCho mỗi widget một **error boundary** riêng để lỗi render ở một chart không xóa trắng layout; nó không bắt lỗi từ event handler hay phần lớn code bất đồng bộ. **Suspense** lo việc chờ, không lo lỗi, và không phát hiện dữ liệu fetch trong Effect hay event handler. Đặt **bảng** và tóm tắt ngoài boundary của chart lazy-load, kèm thời điểm cập nhật.\n\n**Promise.allSettled** chờ mọi input và trả kết quả theo thứ tự input; **Promise.all** reject ngay ở rejection đầu tiên. **fetch** không reject khi gặp **500**, nên mỗi helper gọi API phải throw khi **response.ok** là false. Muốn widget nào có dữ liệu thì hiện ngay, hãy tải riêng từng widget.\n\nWCAG **1.4.11 Non-text Contrast** (AA) yêu cầu tối thiểu 3:1 so với màu liền kề cho phần đồ họa cần để hiểu chart, trừ khi một cách trình bày cụ thể là thiết yếu. Một phần không còn là bắt buộc khi cùng thông tin có ở chỗ khác, như bảng ngay sau biểu đồ hoặc nhãn chữ. WAI khuyên ảnh phức tạp có phần nhận diện ngắn và phần mô tả dài; bảng có thể nằm trong mô tả đó.\n\nHeader cache của server và cache query ở client là hai lớp riêng. Trong lúc refetch, giữ số đọc cũ trên màn hình đến khi có dữ liệu mới, và giữ sẵn chiều cao skeleton để layout không nhảy."
       },
       "keyPoints": [
         {
-          "en": "Isolate each widget so one chart throw does not remove the rest of the dashboard.",
-          "vi": "Tách lỗi từng widget để một chart throw không xóa phần còn lại của dashboard."
+          "en": "Give each widget its own error boundary so one render error does not remove the rest of the dashboard.",
+          "vi": "Cho mỗi widget một error boundary để một lỗi render không xóa phần còn lại của dashboard."
         },
         {
           "en": "Promise.allSettled reports each API outcome; allSettled still waits for every widget before you render the batch.",
           "vi": "Promise.allSettled báo từng kết quả API; allSettled vẫn chờ mọi widget trước khi bạn render cả đợt."
         },
         {
-          "en": "WCAG 1.4.11 (AA) targets graphic parts needed to read the chart unless a table or text carries the same facts.",
-          "vi": "WCAG 1.4.11 (AA) áp lên phần đồ cần để đọc chart trừ khi bảng hoặc chữ đã mang cùng thông tin."
+          "en": "WCAG 1.4.11 (AA) asks 3:1 for graphic parts needed to read a chart; a table or text can make a part unnecessary.",
+          "vi": "WCAG 1.4.11 (AA) yêu cầu 3:1 cho phần đồ họa cần để đọc chart; bảng hoặc chữ có thể làm một phần không còn bắt buộc."
         },
         {
           "en": "Feed chart, summary and table from one readings array so numbers cannot disagree silently.",
@@ -1294,7 +1294,7 @@
           "lang": "ts",
           "code": {
             "en": "type Reading = { day: string; moisture: number | null }\n\n// One array feeds the chart, its summary and the table.\nexport function describeChart(readings: readonly Reading[]) {\n  const rows = readings.map((r) => ({\n    day: r.day,\n    text: r.moisture === null ? \"no reading\" : `${r.moisture}%`,\n  }))\n  const known = readings.flatMap((r) =>\n    r.moisture === null ? [] : [r.moisture],\n  )\n  const summary = known.length\n    ? `Lowest ${Math.min(...known)}%, highest ${Math.max(...known)}%`\n    : \"No readings in this range\"\n  return { summary, rows }\n}",
-            "vi": "type Reading = { day: string; moisture: number | null }\n\n// Một mảng nuôi chart, tóm tắt và bảng.\nexport function describeChart(readings: readonly Reading[]) {\n  const rows = readings.map((r) => ({\n    day: r.day,\n    text: r.moisture === null ? \"không có số đo\" : `${r.moisture}%`,\n  }))\n  const known = readings.flatMap((r) =>\n    r.moisture === null ? [] : [r.moisture],\n  )\n  const summary = known.length\n    ? `Thấp nhất ${Math.min(...known)}%, cao nhất ${Math.max(...known)}%`\n    : \"Không có số đo trong khoảng này\"\n  return { summary, rows }\n}"
+            "vi": "type Reading = { day: string; moisture: number | null }\n\n// Một mảng nuôi chart, tóm tắt và bảng.\nexport function describeChart(readings: readonly Reading[]) {\n  const rows = readings.map((r) => ({\n    day: r.day,\n    text: r.moisture === null ? \"không có số đo\" : `${r.moisture}%`,\n  }))\n  const known = readings.flatMap((r) =>\n    r.moisture === null ? [] : [r.moisture],\n  )\n  const summary = known.length\n    ? `Thấp ${Math.min(...known)}%, cao ${Math.max(...known)}%`\n    : \"Không có số đo trong khoảng này\"\n  return { summary, rows }\n}"
           }
         }
       ],
@@ -1304,12 +1304,12 @@
           "vi": "Khẳng định WCAG bắt buộc bảng cho mọi chart, hoặc mọi màu đều cần tương phản 3:1."
         },
         {
-          "en": "Using Promise.all and blanking the dashboard when one readings API returns 500.",
-          "vi": "Dùng Promise.all rồi xóa trắng dashboard khi một API số đọc trả 500."
+          "en": "Using Promise.all, so one readings helper that throws on a 500 blanks the whole dashboard.",
+          "vi": "Dùng Promise.all, nên chỉ một helper số đọc throw vì lỗi 500 là cả dashboard trống."
         },
         {
           "en": "Expecting Suspense fallback for data fetched only inside useEffect without a suspendable resource.",
-          "vi": "Kỳ vọng Suspense fallback cho dữ liệu chỉ fetch trong useEffect mà không có resource suspend."
+          "vi": "Kỳ vọng Suspense hiện fallback cho dữ liệu chỉ fetch trong useEffect mà không có nguồn dữ liệu suspend được."
         },
         {
           "en": "Updating chart colours from a refetch while the table still shows older soil moisture values.",
@@ -1333,8 +1333,8 @@
             "vi": "Vì sao map kết quả allSettled theo widget thay vì đổi cả trang sang một màn lỗi?"
           },
           "answer": {
-            "en": "So one failed greenhouse sensor API still leaves other widgets usable and matches partial success expectations in multi-source dashboards.",
-            "vi": "Để một API cảm biến nhà kính lỗi vẫn để widget khác dùng được, khớp kỳ vọng thành công một phần trên dashboard nhiều nguồn."
+            "en": "So one failed greenhouse sensor API still leaves other widgets usable on a multi-source dashboard.",
+            "vi": "Để một API cảm biến nhà kính lỗi vẫn để widget khác dùng được trên dashboard nhiều nguồn."
           }
         },
         {
@@ -1343,8 +1343,8 @@
             "vi": "Khi nào WCAG 1.4.11 có thể nới tương phản trên đường chart?"
           },
           "answer": {
-            "en": "When the same information is available another way, such as a data table after the graphic or labels as text, or when low contrast is essential to the meaning.",
-            "vi": "Khi cùng thông tin có ở chỗ khác, như bảng sau đồ hoặc nhãn dạng chữ, hoặc khi tương phản thấp là thiết yếu cho nghĩa của nội dung."
+            "en": "When the same information is available another way, such as a data table after the graphic or text labels, or when a particular presentation is essential to the information.",
+            "vi": "Khi cùng thông tin có ở chỗ khác, như bảng dữ liệu ngay sau biểu đồ hoặc nhãn chữ, hoặc khi một cách trình bày cụ thể là thiết yếu cho thông tin."
           }
         }
       ]
@@ -1361,8 +1361,8 @@
         "vi": "Tách kết quả fetch và HTTP, đọc status so với fetchStatus của TanStack, và hiện problem detail RFC cùng Deprecation và Sunset trước thay đổi phá vỡ."
       },
       "explanation": {
-        "en": "In the garden **example**, the plant catalogue client calls versioned REST endpoints and must survive offline tabs, HTTP errors and deprecations without confusing curators.\n\n**fetch** rejects on network failure, not on **404** or **504**; check **response.ok** or **status** before parsing JSON. The **load** helper maps transport failures to **no-response** but rethrows when the passed **AbortSignal** aborted. Bad JSON or a strict **parse** can still reject.\n\nTanStack Query separates **status** (**pending**, **error**, **success**), which is about whether there is data, from **fetchStatus** (**fetching**, **paused**, **idle**), which tracks whether the query function is running. A refetch error can leave previous rows visible; that is not the same as an empty error state.\n\nProblem details in **application/problem+json** carry **type**, **title**, **status**, **detail** and **instance** per RFC 9457. Clients must ignore unknown fields and should not treat **detail** as safe HTML.\n\nCompatible changes add optional fields or new enum values only when parsers tolerate unknown keys. **Deprecation** (RFC 9745) is a date header that marks intent; it does not by itself stop traffic. **Sunset** names when the resource is expected to stop responding and must not be earlier than **Deprecation**.\n\nShow loading, error and empty UI in text; optimistic updates belong only where the API documents safe retries.",
-        "vi": "Trong **ví dụ** vườn, client danh mục cây gọi REST có phiên bản và phải chịu tab offline, lỗi HTTP và deprecation mà không làm người phụ trách bối rối.\n\n**fetch** reject khi lỗi mạng, không reject vì **404** hay **504**; kiểm **response.ok** hoặc **status** trước khi parse JSON. Helper **load** gom lỗi vận tải thành **no-response** nhưng throw lại khi **AbortSignal** truyền vào đã abort. JSON hỏng hoặc **parse** chặt vẫn có thể reject.\n\nTanStack Query tách **status** (**pending**, **error**, **success**), liên quan tới việc có dữ liệu hay không, khỏi **fetchStatus** (**fetching**, **paused**, **idle**), theo dõi query function có đang chạy không. Lỗi refetch có thể vẫn giữ hàng cũ; đó không giống state lỗi rỗng.\n\nChi tiết lỗi **application/problem+json** mang **type**, **title**, **status**, **detail** và **instance** theo RFC 9457. Client phải bỏ qua field lạ và không coi **detail** là HTML an toàn.\n\nThay đổi tương thích chỉ thêm field tùy chọn hoặc giá trị enum khi parser chịu được key lạ. **Deprecation** (RFC 9745) là header ngày đánh dấu ý định; bản thân nó không chặn traffic. **Sunset** nêu khi resource dự kiến ngừng phản hồi và không được sớm hơn **Deprecation**.\n\nHiện loading, error và empty bằng chữ; optimistic update chỉ dùng khi API mô tả retry an toàn."
+        "en": "In the garden **example**, the plant catalogue client calls versioned REST endpoints and must survive offline tabs, HTTP errors and deprecations without confusing curators.\n\n**fetch** rejects on network failure, not on **404** or **504**; check **response.ok** or **status** before parsing JSON. The **load** helper maps transport failures to **no-response** but rethrows when the passed **AbortSignal** aborted. Bad JSON or a strict **parse** can still reject.\n\nTanStack Query separates **status** (**pending**, **error**, **success**), which describes the result, from **fetchStatus** (**fetching**, **paused**, **idle**), which describes the query function. A refetch error can leave previous rows visible, so check **data** too.\n\nProblem details in **application/problem+json** can carry **type**, **title**, **status**, **detail** and **instance** (RFC 9457). Clients must ignore extensions they do not recognize, and should never render **detail** as HTML.\n\nAdding an optional field is compatible when clients ignore unknown fields. A new enum value is safe only if clients handle unknown values. **Deprecation** (RFC 9745) carries a date and does not change how the resource behaves. **Sunset** (RFC 8594) says when it is likely to stop responding and must not be earlier than the deprecation date.\n\nShow loading, error and empty states in text; use optimistic updates only when rollback is cheap.",
+        "vi": "Trong **ví dụ** vườn, client danh mục cây gọi REST có phiên bản và phải chịu được tab offline, lỗi HTTP và deprecation mà không làm người phụ trách bối rối.\n\n**fetch** reject khi lỗi mạng, không reject vì **404** hay **504**; kiểm tra **response.ok** hoặc **status** trước khi parse JSON. Helper **load** gom lỗi truyền tải thành **no-response** nhưng throw lại khi **AbortSignal** truyền vào đã abort. JSON hỏng hoặc **parse** chặt vẫn có thể reject.\n\nTanStack Query tách **status** (**pending**, **error**, **success**), mô tả kết quả, khỏi **fetchStatus** (**fetching**, **paused**, **idle**), mô tả query function. Refetch lỗi vẫn có thể còn hàng cũ, nên hãy kiểm tra cả **data**.\n\nProblem details dạng **application/problem+json** có thể mang **type**, **title**, **status**, **detail** và **instance** (RFC 9457). Client phải bỏ qua phần mở rộng không nhận ra, và không bao giờ render **detail** như HTML.\n\nThêm field tùy chọn là tương thích khi client bỏ qua field lạ. Giá trị enum mới chỉ an toàn khi client xử lý được giá trị lạ. **Deprecation** (RFC 9745) mang một ngày và không đổi cách resource hoạt động. **Sunset** (RFC 8594) cho biết khi nào resource có thể ngừng phản hồi và không được sớm hơn ngày deprecation.\n\nHiện loading, error và empty bằng chữ; chỉ dùng optimistic update khi rollback rẻ."
       },
       "keyPoints": [
         {
@@ -1370,20 +1370,20 @@
           "vi": "Tách lỗi offline hoặc CORS khỏi HTTP 4xx/5xx sau khi đã có response."
         },
         {
-          "en": "status tells you if cached rows exist; fetchStatus tells you if a request is in flight.",
-          "vi": "status cho biết đã có hàng cache chưa; fetchStatus cho biết request có đang chạy không."
+          "en": "status is pending, error or success; check data for rows and fetchStatus for a running request.",
+          "vi": "status là pending, error hoặc success; xem data để biết có hàng, fetchStatus để biết request có đang chạy."
         },
         {
-          "en": "Render problem+json title for humans; ignore extension fields and escape detail text.",
-          "vi": "Hiện title problem+json cho người đọc; bỏ qua field mở rộng và escape detail."
+          "en": "Show the problem+json title to people; ignore unrecognized extensions and never render detail as HTML.",
+          "vi": "Hiện title của problem+json cho người đọc; bỏ qua phần mở rộng không nhận ra và không render detail như HTML."
         },
         {
-          "en": "Deprecation signals a timeline; Sunset is the expected stop date and must follow Deprecation.",
-          "vi": "Deprecation báo mốc thời gian; Sunset là ngày dự kiến dừng và phải sau Deprecation."
+          "en": "Deprecation signals a timeline; Sunset is the expected stop date and must not be earlier than Deprecation.",
+          "vi": "Deprecation báo mốc thời gian; Sunset là ngày dự kiến dừng và không được sớm hơn Deprecation."
         },
         {
-          "en": "Optional response fields are safe only when clients keep unknown JSON keys.",
-          "vi": "Field response tùy chọn chỉ an toàn khi client giữ key JSON chưa biết."
+          "en": "Optional response fields are safe only when clients ignore unknown JSON keys.",
+          "vi": "Field response tùy chọn chỉ an toàn khi client bỏ qua key JSON lạ."
         }
       ],
       "codeExamples": [
@@ -1401,16 +1401,16 @@
           "vi": "Tưởng fetch reject nghĩa là server trả 500, hoặc isError luôn xóa sạch bảng."
         },
         {
-          "en": "Parsing problem detail into HTML without escaping, or requiring clients to understand every extension.",
-          "vi": "Parse detail problem thành HTML không escape, hoặc bắt client hiểu mọi extension."
+          "en": "Inserting problem detail into HTML without escaping, or requiring clients to understand every extension.",
+          "vi": "Chèn detail của problem vào HTML mà không escape, hoặc bắt client hiểu mọi phần mở rộng."
         },
         {
           "en": "Treating a new enum value as safe when the UI switch is exhaustive and crashes on unknown cases.",
           "vi": "Coi giá trị enum mới luôn an toàn khi switch UI exhaustive và crash khi gặp case lạ."
         },
         {
-          "en": "Hiding catalogue calls after Deprecation without reading Sunset or shipping a versioned path.",
-          "vi": "Ẩn gọi danh mục sau Deprecation mà không đọc Sunset hoặc ship path có phiên bản."
+          "en": "Ignoring Deprecation until calls fail, without checking the Sunset date or moving to the replacement version.",
+          "vi": "Bỏ qua Deprecation cho đến khi request lỗi, không xem ngày Sunset và không chuyển sang phiên bản thay thế."
         }
       ],
       "selfCheck": [
@@ -1440,8 +1440,8 @@
             "vi": "UI nên làm gì khi có Deprecation nhưng Sunset còn xa?"
           },
           "answer": {
-            "en": "Show a dated warning and migrate to the documented replacement path before Sunset. Deprecation alone does not block the endpoint.",
-            "vi": "Hiện cảnh báo có ngày và chuyển sang path thay thế được ghi rõ trước Sunset. Deprecation một mình không chặn endpoint."
+            "en": "Log or report it with both dates, then move to the documented replacement before Sunset. The endpoint still behaves as before.",
+            "vi": "Ghi log hoặc báo lại kèm hai ngày, rồi chuyển sang bản thay thế trong tài liệu trước Sunset. Endpoint vẫn hoạt động như cũ."
           }
         }
       ]
@@ -1534,7 +1534,7 @@
       "id": "dashboards",
       "text": {
         "en": "Trace describeChart rows, allSettled per-widget errors, and when WCAG 1.4.11 allows a table instead of chart contrast",
-        "vi": "Vẽ luồng hàng describeChart, lỗi allSettled theo widget, và khi WCAG 1.4.11 cho phép bảng thay tương phản chart"
+        "vi": "Dò cách describeChart tạo từng hàng, lỗi allSettled theo widget, và khi WCAG 1.4.11 cho phép bảng thay tương phản chart"
       }
     },
     {
@@ -2073,6 +2073,13 @@
     },
     {
       "title": {
+        "en": "React: Component (error boundaries)",
+        "vi": "React: Component (error boundary)"
+      },
+      "url": "https://react.dev/reference/react/Component"
+    },
+    {
+      "title": {
         "en": "Caching strategy notes (in Vietnamese)",
         "vi": "Chiến lược cache"
       },
@@ -2101,10 +2108,17 @@
     },
     {
       "title": {
-        "en": "RFC 9745: Deprecation and Sunset Header Fields",
-        "vi": "RFC 9745: Header Deprecation và Sunset"
+        "en": "RFC 9745: The Deprecation HTTP Response Header Field",
+        "vi": "RFC 9745: Header response HTTP Deprecation"
       },
       "url": "https://www.rfc-editor.org/rfc/rfc9745.html"
+    },
+    {
+      "title": {
+        "en": "RFC 8594: The Sunset HTTP Header Field",
+        "vi": "RFC 8594: Header HTTP Sunset"
+      },
+      "url": "https://www.rfc-editor.org/rfc/rfc8594.html"
     },
     {
       "title": {
