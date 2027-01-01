@@ -1740,6 +1740,200 @@
           }
         }
       ]
+    },
+    {
+      "id": "realtime",
+      "title": {
+        "en": "Real-time sensor readings",
+        "vi": "Số liệu cảm biến real-time"
+      },
+      "priority": "P2",
+      "summary": {
+        "en": "Handle live soil moisture in the garden **example**: batch UI paints, reconnect with backoff, resync after gaps, and keep screen reader updates polite.",
+        "vi": "Trong **ví dụ** vườn, xử lý độ ẩm đất live: gom vẽ UI, backoff khi reconnect, đồng bộ lại sau gap, thông báo screen reader polite."
+      },
+      "explanation": {
+        "en": "In the garden **example**, soil sensors stream moisture into a live dashboard. Messages can arrive in bursts faster than the UI should repaint.\n\nThe `WebSocket` API does not reconnect for you. RFC 6455 recommends backoff: wait a random interval before the first retry, then use longer gaps, and reset the counter after a stable connection opens.\n\nOpening a socket again does not replay missed events. After downtime, resync with HTTP: fetch a snapshot or deltas using your own cursor or version field. With Server-Sent Events, the browser sends `Last-Event-ID` on reconnect, but only if the connection had succeeded before; a failed response or an HTTP 204 stops automatic retry.\n\nMDN notes that `WebSocket` has no backpressure. Merge or drop events on the client, for example keep only the newest reading per sensor each frame.\n\nFor screen readers, avoid shouting every tick. Prefer short polite summaries when visible totals change, and give the feed an accessible name.",
+        "vi": "Trong **ví dụ** vườn, cảm biến đất đẩy độ ẩm lên dashboard live. Message có thể tới theo cụm nhanh hơn mức UI nên vẽ lại.\n\nAPI `WebSocket` không tự reconnect cho bạn. RFC 6455 khuyên backoff: chờ một khoảng ngẫu nhiên trước lần thử đầu, rồi tăng khoảng cách, và reset bộ đếm sau khi kết nối ổn định.\n\nMở socket lại không phát lại event đã bỏ lỡ. Sau khi mất kết nối, hãy đồng bộ bằng HTTP: tải snapshot hoặc delta với cursor hoặc trường version của bạn. Với Server-Sent Events, trình duyệt gửi `Last-Event-ID` khi reconnect, nhưng chỉ khi kết nối từng thành công; response lỗi hoặc HTTP 204 dừng retry tự động.\n\nMDN nói `WebSocket` không có backpressure. Gộp hoặc bỏ event trên client, ví dụ giữ reading mới nhất mỗi sensor mỗi frame.\n\nVới screen reader, đừng đọc mỗi tick. Ưu tiên tóm tắt ngắn, polite khi tổng hiển thị đổi, và đặt tên accessible cho feed."
+      },
+      "keyPoints": [
+        {
+          "en": "Use `requestAnimationFrame` to paint once per frame when bursts arrive.",
+          "vi": "Dùng `requestAnimationFrame` để vẽ một lần mỗi frame khi message tới dồn."
+        },
+        {
+          "en": "RFC 6455: random delay, growing backoff, reset the attempt counter after a stable open.",
+          "vi": "RFC 6455: chờ ngẫu nhiên, backoff tăng dần, reset bộ đếm sau lần mở ổn định."
+        },
+        {
+          "en": "Reconnect is transport only; resync with HTTP or server handling of `Last-Event-ID`.",
+          "vi": "Reconnect chỉ là transport; đồng bộ bằng HTTP hoặc server đọc `Last-Event-ID`."
+        },
+        {
+          "en": "MDN: the classic `WebSocket` API has no backpressure, so unbounded queues can grow.",
+          "vi": "MDN: API `WebSocket` cổ điển không có backpressure, hàng đợi có thể phình."
+        },
+        {
+          "en": "Announce summaries with polite live behavior, not every sensor message.",
+          "vi": "Thông báo tóm tắt polite, không đọc từng message cảm biến."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "export type Reading = { sensorId: string; moisture: number }\n\n// Random wait under a ceiling that doubles\nexport function retryDelay(attempt: number): number {\n  const ceiling = Math.min(30_000, 5_000 * 2 ** attempt)\n  return Math.random() * ceiling\n}\n\nexport function perFrame(paint: (latest: Reading[]) => void) {\n  const pending = new Map<string, Reading>()\n  let frame = 0\n  return (r: Reading): void => {\n    pending.set(r.sensorId, r) // newest per sensor\n    if (frame) return\n    frame = requestAnimationFrame(() => {\n      frame = 0\n      paint([...pending.values()])\n      pending.clear()\n    })\n  }\n}",
+            "vi": "export type Reading = { sensorId: string; moisture: number }\n\n// Chờ ngẫu nhiên, mức trần tăng gấp đôi\nexport function retryDelay(attempt: number): number {\n  const ceiling = Math.min(30_000, 5_000 * 2 ** attempt)\n  return Math.random() * ceiling\n}\n\nexport function perFrame(paint: (latest: Reading[]) => void) {\n  const pending = new Map<string, Reading>()\n  let frame = 0\n  return (r: Reading): void => {\n    pending.set(r.sensorId, r) // giữ số mới nhất mỗi sensor\n    if (frame) return\n    frame = requestAnimationFrame(() => {\n      frame = 0\n      paint([...pending.values()])\n      pending.clear()\n    })\n  }\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Expecting `WebSocket` to reconnect by itself without your backoff loop.",
+          "vi": "Tưởng `WebSocket` tự reconnect mà không có vòng backoff của bạn."
+        },
+        {
+          "en": "Assuming a new socket replays readings you missed while offline.",
+          "vi": "Cho rằng socket mới phát lại reading đã mất khi offline."
+        },
+        {
+          "en": "Calling setState on every message during a burst and freezing the dashboard.",
+          "vi": "Gọi setState cho từng message trong cụm và làm đơ dashboard."
+        },
+        {
+          "en": "Using an assertive live region for routine moisture ticks.",
+          "vi": "Dùng live region assertive cho từng tick độ ẩm thường ngày."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why reset the backoff counter after a stable WebSocket open?",
+            "vi": "Vì sao reset bộ đếm backoff sau khi WebSocket mở ổn định?"
+          },
+          "answer": {
+            "en": "RFC 6455 describes increasingly long waits after failures. A stable open means the path works again, so you should not keep the failure penalty for the next drop.",
+            "vi": "RFC 6455 mô tả chờ dài hơn sau lỗi. Mở ổn định nghĩa là đường đi ổn, nên không giữ hình phạt lỗi cho lần rớt sau."
+          }
+        },
+        {
+          "question": {
+            "en": "What does SSE send on reconnect?",
+            "vi": "Khi reconnect thì SSE gửi gì?"
+          },
+          "answer": {
+            "en": "The HTML SSE specification says the user agent sends a `Last-Event-ID` header so the server can resume. That does not replace your own HTTP snapshot if the stream never connected.",
+            "vi": "Đặc tả HTML SSE nói user agent gửi header `Last-Event-ID` để server tiếp tục. Điều đó không thay snapshot HTTP của bạn nếu stream chưa từng kết nối."
+          }
+        },
+        {
+          "question": {
+            "en": "Why keep only the newest reading per sensor in `perFrame`?",
+            "vi": "Vì sao `perFrame` chỉ giữ reading mới nhất mỗi sensor?"
+          },
+          "answer": {
+            "en": "Gauges need the latest value, not full history, and MDN warns that fast `WebSocket` messages can overwhelm the client without batching or dropping.",
+            "vi": "Đồng hồ cần giá trị mới nhất, không cần lịch sử đầy đủ, và MDN cảnh báo message `WebSocket` nhanh có thể áp client nếu không gộp hoặc bỏ bớt."
+          }
+        }
+      ]
+    },
+    {
+      "id": "roles-permissions",
+      "title": {
+        "en": "Screens that change with the user's role",
+        "vi": "Màn hình thay đổi theo vai trò người dùng"
+      },
+      "priority": "P2",
+      "summary": {
+        "en": "In the garden **example**, shape each screen for gardeners, curators and administrators per garden, while the server enforces every action on every record.",
+        "vi": "Trong **ví dụ** vườn, chỉnh màn cho gardener, curator và admin theo từng vườn; server kiểm mọi thao tác trên mọi bản ghi."
+      },
+      "explanation": {
+        "en": "The garden **example** is multi-tenant: each garden is its own space. A gardener may edit plants in one garden while a curator manages schedules there and an administrator audits history.\n\nThe UI may hide buttons or routes by role, but that is presentation only. OWASP Broken Access Control says enforcement belongs in trusted server-side code with deny by default.\n\nA tenant or garden id from the URL or a header is a selector, not proof of membership. Bind it to the signed-in identity. Include the garden id in client cache keys so data does not leak across gardens, but key separation is not access control.\n\nSPA route guards run after JavaScript loads; they gate navigation UX, not authorization. `aria-disabled` keeps a control focusable and does not block activation, so block handlers or omit dangerous actions server-side.\n\nTreat HTTP 403 as refused while authenticated: signing in again does not help. Use 401 to mean the session is missing or invalid.",
+        "vi": "**Ví dụ** vườn là multi-tenant: mỗi vườn là một không gian riêng. Người làm vườn có thể sửa cây ở một vườn, phụ trách bộ sưu tập quản lịch ở đó, còn quản trị viên xem lịch sử.\n\nUI có thể ẩn nút hoặc route theo vai trò, nhưng đó chỉ là lớp trình bày. OWASP Broken Access Control nói kiểm soát phải ở code server đáng tin, mặc định từ chối.\n\nId tenant hoặc vườn từ URL hay header chỉ là selector, không chứng minh thành viên. Gắn với danh tính đã đăng nhập. Đưa id vườn vào cache key phía client để dữ liệu không lẫn giữa các vườn, nhưng tách key không thay kiểm soát truy cập.\n\nRoute guard SPA chạy sau khi JavaScript tải; chúng chặn điều hướng ở UX, không thay phân quyền. `aria-disabled` giữ focus được và không chặn kích hoạt, nên chặn handler hoặc bỏ thao tác nguy hiểm ở server.\n\nCoi HTTP 403 là từ chối khi đã xác thực: đăng nhập lại không giúp. Dùng 401 khi phiên thiếu hoặc không hợp lệ."
+      },
+      "keyPoints": [
+        {
+          "en": "Role-based UI is a hint; the server checks permission on every API call and record.",
+          "vi": "UI theo vai trò chỉ là gợi ý; server kiểm permission trên mọi API và bản ghi."
+        },
+        {
+          "en": "OWASP: enforce access control in server code; deny by default.",
+          "vi": "OWASP: kiểm soát truy cập trên server; mặc định từ chối."
+        },
+        {
+          "en": "Treat client tenant ids as selectors bound to identity; per-garden cache keys prevent mix-ups, not breaches.",
+          "vi": "Id tenant từ client là selector gắn danh tính; cache key theo vườn tránh lẫn, không thay phân quyền."
+        },
+        {
+          "en": "MDN: `aria-disabled` does not stop clicks or keyboard activation by itself.",
+          "vi": "MDN: `aria-disabled` không tự chặn click hay kích hoạt bàn phím."
+        },
+        {
+          "en": "MDN: 403 means understood but refused; do not log the user out on 403 alone.",
+          "vi": "MDN: 403 nghĩa là hiểu request nhưng từ chối; đừng đăng xuất chỉ vì 403."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "export type Permission = \"plant:edit\" | \"plant:delete\"\nexport type Session = { gardenId: string; can: Permission[] }\n\n// A UI hint only: the server checks every request\nexport function can(s: Session, p: Permission): boolean {\n  return s.can.includes(p)\n}\n\n// The garden is part of the cache key\nexport const plantsKey = (s: Session) =>\n  [\"gardens\", s.gardenId, \"plants\"] as const\n\nexport type Outcome = \"saved\" | \"sign-in\" | \"denied\" | \"failed\"\n\nexport function outcome(status: number): Outcome {\n  if (status === 401) return \"sign-in\"\n  if (status === 403) return \"denied\"\n  return status >= 200 && status < 300 ? \"saved\" : \"failed\"\n}",
+            "vi": "export type Permission = \"plant:edit\" | \"plant:delete\"\nexport type Session = { gardenId: string; can: Permission[] }\n\n// Chỉ gợi ý cho UI: server kiểm tra mọi request\nexport function can(s: Session, p: Permission): boolean {\n  return s.can.includes(p)\n}\n\n// Vườn là một phần của cache key\nexport const plantsKey = (s: Session) =>\n  [\"gardens\", s.gardenId, \"plants\"] as const\n\nexport type Outcome = \"saved\" | \"sign-in\" | \"denied\" | \"failed\"\n\nexport function outcome(status: number): Outcome {\n  if (status === 401) return \"sign-in\"\n  if (status === 403) return \"denied\"\n  return status >= 200 && status < 300 ? \"saved\" : \"failed\"\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Treating a hidden delete button or a route guard as authorization.",
+          "vi": "Coi nút xóa bị ẩn hoặc route guard là phân quyền."
+        },
+        {
+          "en": "Trusting a garden id from the query string without server membership checks.",
+          "vi": "Tin id vườn từ query string mà server không kiểm thành viên."
+        },
+        {
+          "en": "Assuming `aria-disabled` blocks activation like the `disabled` attribute.",
+          "vi": "Tưởng `aria-disabled` chặn kích hoạt giống attribute `disabled`."
+        },
+        {
+          "en": "Logging the user out on HTTP 403 instead of showing a denied state.",
+          "vi": "Đăng xuất khi gặp HTTP 403 thay vì hiển thị trạng thái bị từ chối."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why is `can()` not enough for security?",
+            "vi": "Vì sao `can()` không đủ cho bảo mật?"
+          },
+          "answer": {
+            "en": "It only mirrors permissions already sent to the browser. OWASP says access control must run in trusted server code on every request, because callers can hit APIs directly.",
+            "vi": "Nó chỉ phản chiếu permission đã gửi xuống trình duyệt. OWASP nói kiểm soát truy cập phải chạy trên server đáng tin mỗi request, vì caller có thể gọi API trực tiếp."
+          }
+        },
+        {
+          "question": {
+            "en": "What is wrong with using only a per-garden cache key?",
+            "vi": "Chỉ dùng cache key theo vườn có gì sai?"
+          },
+          "answer": {
+            "en": "OWASP multi-tenant guidance says cache key separation avoids mixing data, but it is not access control. The server must still authorize each garden and record.",
+            "vi": "Hướng dẫn multi-tenant của OWASP nói tách cache key tránh lẫn dữ liệu, nhưng không thay kiểm soát truy cập. Server vẫn phải phân quyền từng vườn và bản ghi."
+          }
+        },
+        {
+          "question": {
+            "en": "How should the UI react to HTTP 403 on save?",
+            "vi": "UI nên phản ứng thế nào với HTTP 403 khi lưu?"
+          },
+          "answer": {
+            "en": "MDN describes 403 as understood but refused, where signing in again does not help. Show denied feedback and keep the session; reserve sign-in prompts for 401.",
+            "vi": "MDN mô tả 403 là hiểu request nhưng từ chối, đăng nhập lại không giúp. Hiện phản hồi bị từ chối và giữ phiên; chỉ nhắc đăng nhập với 401."
+          }
+        }
+      ]
     }
   ],
   "knowledgeBaseRefs": [],
@@ -1858,6 +2052,20 @@
       "text": {
         "en": "Compare Monaco versus CodeMirror for a JSON schedule panel and say when you would lazy-load and dispose",
         "vi": "So Monaco với CodeMirror cho panel JSON lịch và nêu khi nào lazy-load và dispose"
+      }
+    },
+    {
+      "id": "realtime",
+      "text": {
+        "en": "Walk backoff with jitter, per-frame batching for soil readings, and your HTTP resync after offline",
+        "vi": "Trình bày backoff có jitter, gom reading theo frame, và bước HTTP đồng bộ lại sau offline"
+      }
+    },
+    {
+      "id": "roles-permissions",
+      "text": {
+        "en": "Contrast UI hints with server checks, per-garden cache keys, and 401 versus 403 handling",
+        "vi": "Đối chiếu gợi ý UI với kiểm server, cache key theo vườn, và xử lý 401 so với 403"
       }
     }
   ],
@@ -2589,6 +2797,69 @@
         "vi": "12.3. Debug một main chunk 3 MB thế nào"
       },
       "url": "/docs/vi/build-tools#123-debug-main-chunk-3mb-nhu-the-nao"
+    },
+    {
+      "title": {
+        "en": "RFC 6455: The WebSocket Protocol",
+        "vi": "RFC 6455: The WebSocket Protocol"
+      },
+      "url": "https://www.rfc-editor.org/rfc/rfc6455.html"
+    },
+    {
+      "title": {
+        "en": "HTML: Server-sent events",
+        "vi": "HTML: Server-sent events"
+      },
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+    },
+    {
+      "title": {
+        "en": "MDN: WebSocket API",
+        "vi": "MDN: WebSocket API"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket"
+    },
+    {
+      "title": {
+        "en": "13.1. WebSocket vs REST (in Vietnamese)",
+        "vi": "13.1. WebSocket vs REST"
+      },
+      "url": "/docs/vi/networking#131-websocket-vs-rest"
+    },
+    {
+      "title": {
+        "en": "OWASP Top 10 2025: Broken Access Control",
+        "vi": "OWASP Top 10 2025: Broken Access Control"
+      },
+      "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/"
+    },
+    {
+      "title": {
+        "en": "OWASP Multi Tenant Security Cheat Sheet",
+        "vi": "OWASP Multi Tenant Security Cheat Sheet"
+      },
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+    },
+    {
+      "title": {
+        "en": "MDN: 403 Forbidden",
+        "vi": "MDN: 403 Forbidden"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403"
+    },
+    {
+      "title": {
+        "en": "MDN: aria-disabled",
+        "vi": "MDN: aria-disabled"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled"
+    },
+    {
+      "title": {
+        "en": "20.2.9. Route guard / middleware (SPA) (in Vietnamese)",
+        "vi": "20.2.9. Route guard / middleware (SPA)"
+      },
+      "url": "/docs/vi/react#2029-route-guards-middleware-spa"
     }
   ]
 }

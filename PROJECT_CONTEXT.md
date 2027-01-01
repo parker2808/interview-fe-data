@@ -50,7 +50,7 @@
 
 ## 8. Open items / status
 
-- Draft study pack `enterprise-frontend-interview` has role summary, `how-to-use`, and drafted lessons through `browser-editors`; closing interview blocks and lessons `realtime` and `roles-permissions` follow in later phases.
+- Draft study pack `enterprise-frontend-interview` has role summary, `how-to-use`, and all drafted lessons through `roles-permissions`; closing interview question blocks are still empty and follow in phase 37.
 - Study pack CI checks out the app validator from `interview-senior-fe` on `main`, rejects misplaced pack or topic paths and symlinks, runs `validate-study-packs.mjs`, and matches validator counts to tracked files. The workflow is on main; its zero-pack, one-pack and stray-path runs were shown when it was added. The job is optional on GitHub; the lead still requires a green run before merge.
 - Archived module metadata now has a seven-day validation rule and a local, review-only removal command. The script handles only an archived module file and its index row; KB entries, FDE, and Git history remain intact. Bot commands, web deletion, and jdcv contract alignment require later PRs and Parker's approval before merge.
 - Module index v2 records FDE without moving its version 1 source and includes one fictional fixture. The linked app PR must merge only after this data PR and Parker's approval. Module deletion, restore, live bot tokens and CV integration remain future work.
@@ -64,6 +64,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Draft study pack lessons `realtime` and `roles-permissions` in `enterprise-frontend-interview`.
 - 2027-01-01: Review fixes for study pack lessons `embedding` and `browser-editors`.
 - 2027-01-01: Draft study pack lessons `embedding` and `browser-editors` in `enterprise-frontend-interview`.
 - 2027-01-01: Draft study pack lesson `after-launch` in `enterprise-frontend-interview`.
