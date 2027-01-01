@@ -63,7 +63,7 @@ scripts/sync-practice-index.mjs # rebuild practice/index.json from meta + steps
 
 ## Study packs
 
-The pack `enterprise-frontend-interview` is a draft in progress (19 lessons and interview questions drafted).
+The pack `enterprise-frontend-interview` is published (19 lessons and interview questions).
 
 Each pack lives at `study-packs/<slug>/pack.json`; topic files use `study-topics/<id>.json`.
 
