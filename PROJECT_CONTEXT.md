@@ -64,6 +64,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Review fixes for study pack lessons `embedding` and `browser-editors`.
 - 2027-01-01: Draft study pack lessons `embedding` and `browser-editors` in `enterprise-frontend-interview`.
 - 2027-01-01: Draft study pack lesson `after-launch` in `enterprise-frontend-interview`.
 - 2027-01-01: Draft study pack lessons `dashboards` and `api-states` in `enterprise-frontend-interview`.
