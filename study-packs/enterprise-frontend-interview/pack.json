@@ -1251,6 +1251,200 @@
           }
         }
       ]
+    },
+    {
+      "id": "dashboards",
+      "title": {
+        "en": "Live dashboards and charts",
+        "vi": "Dashboard live và biểu đồ"
+      },
+      "priority": "P1",
+      "summary": {
+        "en": "Isolate dashboard widgets for partial API failure, pair accessible charts with a table and text summary, and keep caching layers honest when readings refresh.",
+        "vi": "Tách widget dashboard khi API lỗi một phần, ghép chart dễ tiếp cận với bảng và tóm tắt chữ, và phân biệt lớp cache khi số đọc được làm mới."
+      },
+      "explanation": {
+        "en": "In the garden **example**, curators open a soil-moisture dashboard that pulls several readings APIs in parallel. Interview answers should cover partial failure, per-widget loading, accessible charts and honest cache behaviour.\n\nSplit the screen into widgets and isolate failures so one chart exception does not blank the whole layout. React **Suspense** reveals each boundary tree together; nested boundaries can stage in steps. It does not treat data fetched inside an Effect or event handler as suspendable. While the chart lazy-loads, keep the **table** and summary visible and show an updated-at time.\n\nWhen many requests run at once, **Promise.allSettled** waits until every input settles and returns status with value or reason in input order. **Promise.all** stops at the first rejection. Map fulfilled widgets to content and rejected ones to inline errors so one **example** 500 does not wipe siblings.\n\nComplex charts are non-text content. WCAG **1.4.11 Non-text Contrast** (AA) needs at least 3:1 for graphic parts required to understand the chart unless those parts are essential or the same information is available another way, such as a following table or text labels. WAI guidance for complex images uses a short identification plus a longer description; a table can carry the long description.\n\nServer cache headers and client query cache differ; stale readings after refetch keep prior numbers until fresh data arrives. Reserve skeleton height so the layout does not jump.",
+        "vi": "Trong **ví dụ** vườn, người phụ trách mở dashboard độ ẩm đất và gọi song song nhiều API số đọc. Khi trả lời phỏng vấn, bạn nên nói được lỗi một phần, loading theo widget, biểu đồ dễ tiếp cận và hành vi cache trung thực.\n\nTách màn hình thành widget và giới hạn lỗi riêng để một chart ném lỗi không xóa trắng cả layout. React **Suspense** hiện cả cây trong một boundary cùng lúc; boundary lồng nhau có thể hiện theo bước. Nó không coi dữ liệu fetch trong Effect hay event handler là có thể suspend. Khi chart lazy-load, giữ **bảng** và tóm tắt, kèm thời điểm cập nhật.\n\nKhi chạy nhiều request cùng lúc, **Promise.allSettled** chờ mọi input kết thúc và trả status kèm value hoặc reason theo thứ tự input. **Promise.all** dừng ở rejection đầu tiên. Gắn widget fulfilled với nội dung và widget rejected với lỗi inline để một **ví dụ** 500 không xóa widget còn lại.\n\nChart phức tạp là nội dung không phải chữ. WCAG **1.4.11 Non-text Contrast** (AA) cần tối thiểu 3:1 cho phần đồ họa cần để hiểu chart, trừ khi phần đó thiết yếu hoặc cùng thông tin có ở chỗ khác, như bảng ngay sau đồ hoặc nhãn chữ. Hướng dẫn WAI cho ảnh phức tạp dùng nhận diện ngắn và mô tả dài; bảng có thể mang mô tả dài.\n\nHeader cache server và cache query client là hai lớp khác nhau; số đọc cũ sau refetch giữ số cũ cho đến khi có dữ liệu mới. Skeleton cần chiều cao cố định để layout không nhảy."
+      },
+      "keyPoints": [
+        {
+          "en": "Isolate each widget so one chart throw does not remove the rest of the dashboard.",
+          "vi": "Tách lỗi từng widget để một chart throw không xóa phần còn lại của dashboard."
+        },
+        {
+          "en": "Promise.allSettled reports each API outcome; allSettled still waits for every widget before you render the batch.",
+          "vi": "Promise.allSettled báo từng kết quả API; allSettled vẫn chờ mọi widget trước khi bạn render cả đợt."
+        },
+        {
+          "en": "WCAG 1.4.11 (AA) targets graphic parts needed to read the chart unless a table or text carries the same facts.",
+          "vi": "WCAG 1.4.11 (AA) áp lên phần đồ cần để đọc chart trừ khi bảng hoặc chữ đã mang cùng thông tin."
+        },
+        {
+          "en": "Feed chart, summary and table from one readings array so numbers cannot disagree silently.",
+          "vi": "Một mảng số đọc nuôi chart, tóm tắt và bảng để các con số không lệch âm thầm."
+        },
+        {
+          "en": "Suspense does not cover fetches started in Effects; skeletons should keep the final widget height.",
+          "vi": "Suspense không bọc fetch bắt đầu trong Effect; skeleton nên giữ chiều cao widget cuối."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "type Reading = { day: string; moisture: number | null }\n\n// One array feeds the chart, its summary and the table.\nexport function describeChart(readings: readonly Reading[]) {\n  const rows = readings.map((r) => ({\n    day: r.day,\n    text: r.moisture === null ? \"no reading\" : `${r.moisture}%`,\n  }))\n  const known = readings.flatMap((r) =>\n    r.moisture === null ? [] : [r.moisture],\n  )\n  const summary = known.length\n    ? `Lowest ${Math.min(...known)}%, highest ${Math.max(...known)}%`\n    : \"No readings in this range\"\n  return { summary, rows }\n}",
+            "vi": "type Reading = { day: string; moisture: number | null }\n\n// Một mảng nuôi chart, tóm tắt và bảng.\nexport function describeChart(readings: readonly Reading[]) {\n  const rows = readings.map((r) => ({\n    day: r.day,\n    text: r.moisture === null ? \"không có số đo\" : `${r.moisture}%`,\n  }))\n  const known = readings.flatMap((r) =>\n    r.moisture === null ? [] : [r.moisture],\n  )\n  const summary = known.length\n    ? `Thấp nhất ${Math.min(...known)}%, cao nhất ${Math.max(...known)}%`\n    : \"Không có số đo trong khoảng này\"\n  return { summary, rows }\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Claiming WCAG requires a data table for every chart, or that all colours need 3:1 contrast.",
+          "vi": "Khẳng định WCAG bắt buộc bảng cho mọi chart, hoặc mọi màu đều cần tương phản 3:1."
+        },
+        {
+          "en": "Using Promise.all and blanking the dashboard when one readings API returns 500.",
+          "vi": "Dùng Promise.all rồi xóa trắng dashboard khi một API số đọc trả 500."
+        },
+        {
+          "en": "Expecting Suspense fallback for data fetched only inside useEffect without a suspendable resource.",
+          "vi": "Kỳ vọng Suspense fallback cho dữ liệu chỉ fetch trong useEffect mà không có resource suspend."
+        },
+        {
+          "en": "Updating chart colours from a refetch while the table still shows older soil moisture values.",
+          "vi": "Đổi màu chart sau refetch trong khi bảng vẫn hiển thị độ ẩm cũ."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "What does describeChart return for mixed null and numeric moisture readings?",
+            "vi": "describeChart trả gì khi số đọc có cả null và số?"
+          },
+          "answer": {
+            "en": "Rows per day with either \"no reading\" or a percent string, plus a summary min and max over numeric values only, or a no-data summary when every value is null.",
+            "vi": "Hàng theo ngày với \"không có số đo\" hoặc chuỗi phần trăm, kèm tóm tắt min/max chỉ trên giá trị số, hoặc tóm tắt không có dữ liệu khi mọi giá trị là null."
+          }
+        },
+        {
+          "question": {
+            "en": "Why map allSettled results per widget instead of switching the whole page to one error screen?",
+            "vi": "Vì sao map kết quả allSettled theo widget thay vì đổi cả trang sang một màn lỗi?"
+          },
+          "answer": {
+            "en": "So one failed greenhouse sensor API still leaves other widgets usable and matches partial success expectations in multi-source dashboards.",
+            "vi": "Để một API cảm biến nhà kính lỗi vẫn để widget khác dùng được, khớp kỳ vọng thành công một phần trên dashboard nhiều nguồn."
+          }
+        },
+        {
+          "question": {
+            "en": "When can WCAG 1.4.11 relax contrast on chart lines?",
+            "vi": "Khi nào WCAG 1.4.11 có thể nới tương phản trên đường chart?"
+          },
+          "answer": {
+            "en": "When the same information is available another way, such as a data table after the graphic or labels as text, or when low contrast is essential to the meaning.",
+            "vi": "Khi cùng thông tin có ở chỗ khác, như bảng sau đồ hoặc nhãn dạng chữ, hoặc khi tương phản thấp là thiết yếu cho nghĩa của nội dung."
+          }
+        }
+      ]
+    },
+    {
+      "id": "api-states",
+      "title": {
+        "en": "API contracts and client states",
+        "vi": "Hợp đồng API và state phía client"
+      },
+      "priority": "P1",
+      "summary": {
+        "en": "Classify fetch and HTTP outcomes separately, read TanStack status versus fetchStatus, and surface RFC problem details plus Deprecation and Sunset before breaking changes.",
+        "vi": "Tách kết quả fetch và HTTP, đọc status so với fetchStatus của TanStack, và hiện problem detail RFC cùng Deprecation và Sunset trước thay đổi phá vỡ."
+      },
+      "explanation": {
+        "en": "In the garden **example**, the plant catalogue client calls versioned REST endpoints and must survive offline tabs, HTTP errors and deprecations without confusing curators.\n\n**fetch** rejects on network failure, not on **404** or **504**; check **response.ok** or **status** before parsing JSON. The **load** helper maps transport failures to **no-response** but rethrows when the passed **AbortSignal** aborted. Bad JSON or a strict **parse** can still reject.\n\nTanStack Query separates **status** (**pending**, **error**, **success**), which is about whether there is data, from **fetchStatus** (**fetching**, **paused**, **idle**), which tracks whether the query function is running. A refetch error can leave previous rows visible; that is not the same as an empty error state.\n\nProblem details in **application/problem+json** carry **type**, **title**, **status**, **detail** and **instance** per RFC 9457. Clients must ignore unknown fields and should not treat **detail** as safe HTML.\n\nCompatible changes add optional fields or new enum values only when parsers tolerate unknown keys. **Deprecation** (RFC 9745) is a date header that marks intent; it does not by itself stop traffic. **Sunset** names when the resource is expected to stop responding and must not be earlier than **Deprecation**.\n\nShow loading, error and empty UI in text; optimistic updates belong only where the API documents safe retries.",
+        "vi": "Trong **ví dụ** vườn, client danh mục cây gọi REST có phiên bản và phải chịu tab offline, lỗi HTTP và deprecation mà không làm người phụ trách bối rối.\n\n**fetch** reject khi lỗi mạng, không reject vì **404** hay **504**; kiểm **response.ok** hoặc **status** trước khi parse JSON. Helper **load** gom lỗi vận tải thành **no-response** nhưng throw lại khi **AbortSignal** truyền vào đã abort. JSON hỏng hoặc **parse** chặt vẫn có thể reject.\n\nTanStack Query tách **status** (**pending**, **error**, **success**), liên quan tới việc có dữ liệu hay không, khỏi **fetchStatus** (**fetching**, **paused**, **idle**), theo dõi query function có đang chạy không. Lỗi refetch có thể vẫn giữ hàng cũ; đó không giống state lỗi rỗng.\n\nChi tiết lỗi **application/problem+json** mang **type**, **title**, **status**, **detail** và **instance** theo RFC 9457. Client phải bỏ qua field lạ và không coi **detail** là HTML an toàn.\n\nThay đổi tương thích chỉ thêm field tùy chọn hoặc giá trị enum khi parser chịu được key lạ. **Deprecation** (RFC 9745) là header ngày đánh dấu ý định; bản thân nó không chặn traffic. **Sunset** nêu khi resource dự kiến ngừng phản hồi và không được sớm hơn **Deprecation**.\n\nHiện loading, error và empty bằng chữ; optimistic update chỉ dùng khi API mô tả retry an toàn."
+      },
+      "keyPoints": [
+        {
+          "en": "Treat offline or CORS failures separately from HTTP 4xx/5xx after a response returns.",
+          "vi": "Tách lỗi offline hoặc CORS khỏi HTTP 4xx/5xx sau khi đã có response."
+        },
+        {
+          "en": "status tells you if cached rows exist; fetchStatus tells you if a request is in flight.",
+          "vi": "status cho biết đã có hàng cache chưa; fetchStatus cho biết request có đang chạy không."
+        },
+        {
+          "en": "Render problem+json title for humans; ignore extension fields and escape detail text.",
+          "vi": "Hiện title problem+json cho người đọc; bỏ qua field mở rộng và escape detail."
+        },
+        {
+          "en": "Deprecation signals a timeline; Sunset is the expected stop date and must follow Deprecation.",
+          "vi": "Deprecation báo mốc thời gian; Sunset là ngày dự kiến dừng và phải sau Deprecation."
+        },
+        {
+          "en": "Optional response fields are safe only when clients keep unknown JSON keys.",
+          "vi": "Field response tùy chọn chỉ an toàn khi client giữ key JSON chưa biết."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "type Loaded<T> =\n  | { kind: \"ok\"; data: T }\n  | { kind: \"http\"; status: number }\n  | { kind: \"no-response\" }\n\nexport async function load<T>(\n  url: string,\n  parse: (body: unknown) => T,\n  signal: AbortSignal,\n): Promise<Loaded<T>> {\n  let response: Response\n  try {\n    response = await fetch(url, { signal })\n  } catch (err) {\n    if (signal.aborted) throw err\n    return { kind: \"no-response\" }\n  }\n  if (!response.ok) return { kind: \"http\", status: response.status }\n  return { kind: \"ok\", data: parse(await response.json()) }\n}",
+            "vi": "type Loaded<T> =\n  | { kind: \"ok\"; data: T }\n  | { kind: \"http\"; status: number }\n  | { kind: \"no-response\" }\n\nexport async function load<T>(\n  url: string,\n  parse: (body: unknown) => T,\n  signal: AbortSignal,\n): Promise<Loaded<T>> {\n  let response: Response\n  try {\n    response = await fetch(url, { signal })\n  } catch (err) {\n    if (signal.aborted) throw err\n    return { kind: \"no-response\" }\n  }\n  if (!response.ok) return { kind: \"http\", status: response.status }\n  return { kind: \"ok\", data: parse(await response.json()) }\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Assuming fetch rejection means the server returned 500, or that isError always clears the table.",
+          "vi": "Tưởng fetch reject nghĩa là server trả 500, hoặc isError luôn xóa sạch bảng."
+        },
+        {
+          "en": "Parsing problem detail into HTML without escaping, or requiring clients to understand every extension.",
+          "vi": "Parse detail problem thành HTML không escape, hoặc bắt client hiểu mọi extension."
+        },
+        {
+          "en": "Treating a new enum value as safe when the UI switch is exhaustive and crashes on unknown cases.",
+          "vi": "Coi giá trị enum mới luôn an toàn khi switch UI exhaustive và crash khi gặp case lạ."
+        },
+        {
+          "en": "Hiding catalogue calls after Deprecation without reading Sunset or shipping a versioned path.",
+          "vi": "Ẩn gọi danh mục sau Deprecation mà không đọc Sunset hoặc ship path có phiên bản."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "When does load return no-response instead of throwing?",
+            "vi": "Khi nào load trả no-response thay vì throw?"
+          },
+          "answer": {
+            "en": "When fetch throws for a transport problem and the AbortSignal was not aborted. Abort or timeout on the passed signal still rethrows.",
+            "vi": "Khi fetch throw vì lỗi vận tải và AbortSignal chưa bị abort. Abort hoặc timeout trên signal truyền vào vẫn throw."
+          }
+        },
+        {
+          "question": {
+            "en": "How is fetchStatus fetching different from status pending?",
+            "vi": "fetchStatus fetching khác status pending thế nào?"
+          },
+          "answer": {
+            "en": "Pending means no successful data yet. Fetching means the query function is running, including a background refetch while stale rows may still show.",
+            "vi": "Pending nghĩa là chưa có dữ liệu thành công. Fetching nghĩa là query function đang chạy, kể cả refetch nền khi hàng cũ vẫn có thể hiện."
+          }
+        },
+        {
+          "question": {
+            "en": "What should the UI do when Deprecation appears but Sunset is months away?",
+            "vi": "UI nên làm gì khi có Deprecation nhưng Sunset còn xa?"
+          },
+          "answer": {
+            "en": "Show a dated warning and migrate to the documented replacement path before Sunset. Deprecation alone does not block the endpoint.",
+            "vi": "Hiện cảnh báo có ngày và chuyển sang path thay thế được ghi rõ trước Sunset. Deprecation một mình không chặn endpoint."
+          }
+        }
+      ]
     }
   ],
   "knowledgeBaseRefs": [],
@@ -1334,6 +1528,20 @@
       "text": {
         "en": "Walk the Rule tree matcher, one controlled field pair, and what WCAG 3.3.1 asks for on publish errors",
         "vi": "Giải thích matcher cho cây Rule, một cặp field controlled, và WCAG 3.3.1 yêu cầu gì khi publish bị lỗi"
+      }
+    },
+    {
+      "id": "dashboards",
+      "text": {
+        "en": "Trace describeChart rows, allSettled per-widget errors, and when WCAG 1.4.11 allows a table instead of chart contrast",
+        "vi": "Vẽ luồng hàng describeChart, lỗi allSettled theo widget, và khi WCAG 1.4.11 cho phép bảng thay tương phản chart"
+      }
+    },
+    {
+      "id": "api-states",
+      "text": {
+        "en": "Walk load() branches, TanStack status vs fetchStatus, and Deprecation versus Sunset headers",
+        "vi": "Giải thích nhánh load(), status TanStack so với fetchStatus, và header Deprecation so với Sunset"
       }
     }
   ],
@@ -1834,6 +2042,76 @@
         "vi": "WCAG 2.2: Error Identification (3.3.1)"
       },
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+    },
+    {
+      "title": {
+        "en": "WAI: complex images",
+        "vi": "WAI: ảnh phức tạp"
+      },
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/"
+    },
+    {
+      "title": {
+        "en": "WCAG 2.2: Non-text Contrast (1.4.11)",
+        "vi": "WCAG 2.2: Non-text Contrast (1.4.11)"
+      },
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+    },
+    {
+      "title": {
+        "en": "MDN: Promise.allSettled()",
+        "vi": "MDN: Promise.allSettled()"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"
+    },
+    {
+      "title": {
+        "en": "React: Suspense",
+        "vi": "React: Suspense"
+      },
+      "url": "https://react.dev/reference/react/Suspense"
+    },
+    {
+      "title": {
+        "en": "Caching strategy notes (in Vietnamese)",
+        "vi": "Chiến lược cache"
+      },
+      "url": "/docs/vi/system-design#162-chien-luoc-caching"
+    },
+    {
+      "title": {
+        "en": "MDN: fetch()",
+        "vi": "MDN: fetch()"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch"
+    },
+    {
+      "title": {
+        "en": "TanStack Query: Queries",
+        "vi": "TanStack Query: Queries"
+      },
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/queries"
+    },
+    {
+      "title": {
+        "en": "RFC 9457: Problem Details for HTTP APIs",
+        "vi": "RFC 9457: Problem Details cho HTTP API"
+      },
+      "url": "https://www.rfc-editor.org/rfc/rfc9457.html"
+    },
+    {
+      "title": {
+        "en": "RFC 9745: Deprecation and Sunset Header Fields",
+        "vi": "RFC 9745: Header Deprecation và Sunset"
+      },
+      "url": "https://www.rfc-editor.org/rfc/rfc9745.html"
+    },
+    {
+      "title": {
+        "en": "Loading and error UI notes (in Vietnamese)",
+        "vi": "Loading, error, empty và optimistic UI"
+      },
+      "url": "/docs/vi/networking#133-loading-error-empty-va-optimistic-ui"
     }
   ]
 }
