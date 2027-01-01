@@ -1750,11 +1750,11 @@
       "priority": "P2",
       "summary": {
         "en": "Handle live soil moisture in the garden **example**: batch UI paints, reconnect with backoff, resync after gaps, and keep screen reader updates polite.",
-        "vi": "Trong **ví dụ** vườn, xử lý độ ẩm đất live: gom vẽ UI, backoff khi reconnect, đồng bộ lại sau gap, thông báo screen reader polite."
+        "vi": "Trong **ví dụ** vườn, bạn xử lý số liệu độ ẩm đất trực tiếp: gom các lần vẽ UI, reconnect có backoff, đồng bộ lại phần bị lỡ và giữ thông báo cho screen reader ở mức polite."
       },
       "explanation": {
-        "en": "In the garden **example**, soil sensors stream moisture into a live dashboard. Messages can arrive in bursts faster than the UI should repaint.\n\nThe `WebSocket` API does not reconnect for you. RFC 6455 recommends backoff: wait a random interval before the first retry, then use longer gaps, and reset the counter after a stable connection opens.\n\nOpening a socket again does not replay missed events. After downtime, resync with HTTP: fetch a snapshot or deltas using your own cursor or version field. With Server-Sent Events, the browser sends `Last-Event-ID` on reconnect, but only if the connection had succeeded before; a failed response or an HTTP 204 stops automatic retry.\n\nMDN notes that `WebSocket` has no backpressure. Merge or drop events on the client, for example keep only the newest reading per sensor each frame.\n\nFor screen readers, avoid shouting every tick. Prefer short polite summaries when visible totals change, and give the feed an accessible name.",
-        "vi": "Trong **ví dụ** vườn, cảm biến đất đẩy độ ẩm lên dashboard live. Message có thể tới theo cụm nhanh hơn mức UI nên vẽ lại.\n\nAPI `WebSocket` không tự reconnect cho bạn. RFC 6455 khuyên backoff: chờ một khoảng ngẫu nhiên trước lần thử đầu, rồi tăng khoảng cách, và reset bộ đếm sau khi kết nối ổn định.\n\nMở socket lại không phát lại event đã bỏ lỡ. Sau khi mất kết nối, hãy đồng bộ bằng HTTP: tải snapshot hoặc delta với cursor hoặc trường version của bạn. Với Server-Sent Events, trình duyệt gửi `Last-Event-ID` khi reconnect, nhưng chỉ khi kết nối từng thành công; response lỗi hoặc HTTP 204 dừng retry tự động.\n\nMDN nói `WebSocket` không có backpressure. Gộp hoặc bỏ event trên client, ví dụ giữ reading mới nhất mỗi sensor mỗi frame.\n\nVới screen reader, đừng đọc mỗi tick. Ưu tiên tóm tắt ngắn, polite khi tổng hiển thị đổi, và đặt tên accessible cho feed."
+        "en": "In the garden **example**, soil sensors stream moisture into a live dashboard. Messages can arrive in bursts faster than the UI should repaint.\n\nThe `WebSocket` API does not reconnect for you. RFC 6455 recommends backoff: wait a random interval before the first retry, then use longer gaps. Resetting the attempt counter after a stable connection is your own design choice, not part of the RFC.\n\nOpening a socket again does not replay missed events. After downtime, resync with HTTP: fetch a snapshot or deltas using your own cursor or version field. With Server-Sent Events, the browser retries after a dropped stream or a network error, and sends `Last-Event-ID` if it has received an event `id`. A status other than 200, such as 204, or a wrong content type stops automatic retry.\n\nMDN notes that `WebSocket` has no backpressure. Merge or drop events on the client, for example keep only the newest reading per sensor each frame.\n\nFor screen readers, avoid shouting every tick. Prefer short polite summaries when visible totals change. If you show a feed with `role=\"log\"`, give it an accessible name.",
+        "vi": "Trong **ví dụ** vườn, cảm biến đất đẩy số liệu độ ẩm lên dashboard live. Message có thể tới dồn dập, nhanh hơn mức UI nên vẽ lại.\n\nAPI `WebSocket` không tự reconnect cho bạn. RFC 6455 khuyên dùng backoff: chờ một khoảng ngẫu nhiên trước lần thử đầu, rồi giãn dần các lần sau. Việc reset bộ đếm sau khi kết nối ổn định là lựa chọn thiết kế của bạn, không nằm trong RFC.\n\nMở lại socket không phát lại các event đã lỡ. Sau khi mất kết nối, hãy đồng bộ bằng HTTP: tải snapshot hoặc delta theo cursor hay trường version của bạn. Với Server-Sent Events, trình duyệt thử lại sau khi stream bị ngắt hoặc lỗi mạng, và gửi `Last-Event-ID` nếu đã nhận một `id` của event. Status khác 200, ví dụ 204, hoặc sai content type sẽ dừng việc tự thử lại.\n\nMDN lưu ý `WebSocket` không có backpressure. Hãy gộp hoặc bỏ bớt event ở client, ví dụ mỗi frame chỉ giữ số đọc mới nhất của từng sensor.\n\nVới screen reader, đừng đọc mọi lần cập nhật. Ưu tiên tóm tắt ngắn, polite khi tổng hiển thị thay đổi. Nếu bạn hiển thị feed với `role=\"log\"`, hãy đặt tên accessible cho nó."
       },
       "keyPoints": [
         {
@@ -1762,8 +1762,8 @@
           "vi": "Dùng `requestAnimationFrame` để vẽ một lần mỗi frame khi message tới dồn."
         },
         {
-          "en": "RFC 6455: random delay, growing backoff, reset the attempt counter after a stable open.",
-          "vi": "RFC 6455: chờ ngẫu nhiên, backoff tăng dần, reset bộ đếm sau lần mở ổn định."
+          "en": "RFC 6455: random first delay, then growing backoff. Resetting after a stable open is your choice.",
+          "vi": "RFC 6455: lần đầu chờ ngẫu nhiên, sau đó backoff tăng dần. Reset sau khi mở ổn định là do bạn chọn."
         },
         {
           "en": "Reconnect is transport only; resync with HTTP or server handling of `Last-Event-ID`.",
@@ -1812,8 +1812,8 @@
             "vi": "Vì sao reset bộ đếm backoff sau khi WebSocket mở ổn định?"
           },
           "answer": {
-            "en": "RFC 6455 describes increasingly long waits after failures. A stable open means the path works again, so you should not keep the failure penalty for the next drop.",
-            "vi": "RFC 6455 mô tả chờ dài hơn sau lỗi. Mở ổn định nghĩa là đường đi ổn, nên không giữ hình phạt lỗi cho lần rớt sau."
+            "en": "It is a client design choice; RFC 6455 only describes longer waits between retries. A stable open suggests the path works again, so the next drop can start from a short delay.",
+            "vi": "Đây là lựa chọn thiết kế ở client; RFC 6455 chỉ mô tả việc chờ lâu dần giữa các lần thử. Kết nối mở ổn định cho thấy đường truyền đã ổn, nên lần rớt sau có thể bắt đầu lại từ khoảng chờ ngắn."
           }
         },
         {
@@ -1822,8 +1822,8 @@
             "vi": "Khi reconnect thì SSE gửi gì?"
           },
           "answer": {
-            "en": "The HTML SSE specification says the user agent sends a `Last-Event-ID` header so the server can resume. That does not replace your own HTTP snapshot if the stream never connected.",
-            "vi": "Đặc tả HTML SSE nói user agent gửi header `Last-Event-ID` để server tiếp tục. Điều đó không thay snapshot HTTP của bạn nếu stream chưa từng kết nối."
+            "en": "If the `EventSource` holds a last event ID from an earlier event, the browser sends it in the `Last-Event-ID` header so the server can resume. Without one, no header is sent, so you may still need your own HTTP snapshot.",
+            "vi": "Nếu `EventSource` đang giữ last event ID từ một event trước đó, trình duyệt gửi nó trong header `Last-Event-ID` để server tiếp tục. Nếu không có thì header không được gửi, nên bạn vẫn có thể cần tự tải snapshot qua HTTP."
           }
         },
         {
@@ -1833,7 +1833,7 @@
           },
           "answer": {
             "en": "Gauges need the latest value, not full history, and MDN warns that fast `WebSocket` messages can overwhelm the client without batching or dropping.",
-            "vi": "Đồng hồ cần giá trị mới nhất, không cần lịch sử đầy đủ, và MDN cảnh báo message `WebSocket` nhanh có thể áp client nếu không gộp hoặc bỏ bớt."
+            "vi": "Đồng hồ đo chỉ cần giá trị mới nhất, không cần toàn bộ lịch sử, và MDN cảnh báo message `WebSocket` đến quá nhanh có thể làm client quá tải nếu không gộp hoặc bỏ bớt."
           }
         }
       ]
@@ -1847,11 +1847,11 @@
       "priority": "P2",
       "summary": {
         "en": "In the garden **example**, shape each screen for gardeners, curators and administrators per garden, while the server enforces every action on every record.",
-        "vi": "Trong **ví dụ** vườn, chỉnh màn cho gardener, curator và admin theo từng vườn; server kiểm mọi thao tác trên mọi bản ghi."
+        "vi": "Trong **ví dụ** vườn, điều chỉnh màn hình cho người làm vườn, người phụ trách bộ sưu tập và quản trị viên theo từng vườn; server vẫn kiểm tra mọi thao tác trên mọi bản ghi."
       },
       "explanation": {
-        "en": "The garden **example** is multi-tenant: each garden is its own space. A gardener may edit plants in one garden while a curator manages schedules there and an administrator audits history.\n\nThe UI may hide buttons or routes by role, but that is presentation only. OWASP Broken Access Control says enforcement belongs in trusted server-side code with deny by default.\n\nA tenant or garden id from the URL or a header is a selector, not proof of membership. Bind it to the signed-in identity. Include the garden id in client cache keys so data does not leak across gardens, but key separation is not access control.\n\nSPA route guards run after JavaScript loads; they gate navigation UX, not authorization. `aria-disabled` keeps a control focusable and does not block activation, so block handlers or omit dangerous actions server-side.\n\nTreat HTTP 403 as refused while authenticated: signing in again does not help. Use 401 to mean the session is missing or invalid.",
-        "vi": "**Ví dụ** vườn là multi-tenant: mỗi vườn là một không gian riêng. Người làm vườn có thể sửa cây ở một vườn, phụ trách bộ sưu tập quản lịch ở đó, còn quản trị viên xem lịch sử.\n\nUI có thể ẩn nút hoặc route theo vai trò, nhưng đó chỉ là lớp trình bày. OWASP Broken Access Control nói kiểm soát phải ở code server đáng tin, mặc định từ chối.\n\nId tenant hoặc vườn từ URL hay header chỉ là selector, không chứng minh thành viên. Gắn với danh tính đã đăng nhập. Đưa id vườn vào cache key phía client để dữ liệu không lẫn giữa các vườn, nhưng tách key không thay kiểm soát truy cập.\n\nRoute guard SPA chạy sau khi JavaScript tải; chúng chặn điều hướng ở UX, không thay phân quyền. `aria-disabled` giữ focus được và không chặn kích hoạt, nên chặn handler hoặc bỏ thao tác nguy hiểm ở server.\n\nCoi HTTP 403 là từ chối khi đã xác thực: đăng nhập lại không giúp. Dùng 401 khi phiên thiếu hoặc không hợp lệ."
+        "en": "The garden **example** is multi-tenant: each garden is its own space. A gardener may edit plants in one garden while a curator manages schedules there and an administrator audits history.\n\nThe UI may hide buttons or routes by role, but that is presentation only. OWASP Broken Access Control says enforcement belongs in trusted server-side code with deny by default.\n\nA tenant or garden id from the URL or a header is a selector, not proof of membership. Bind it to the signed-in identity. Include the garden id in client cache keys so data does not leak across gardens, but key separation is not access control.\n\nSPA route guards run after JavaScript loads; they gate navigation UX, not authorization. `aria-disabled` keeps a control focusable and does not block activation, so block its handlers yourself. The server must still refuse the action.\n\nHTTP 403 means the request was refused, and signing in again does not help: keep the session and show a denied state. Use 401 for a missing or invalid session.",
+        "vi": "**Ví dụ** vườn là multi-tenant: mỗi vườn là một không gian riêng. Người làm vườn có thể sửa cây ở một vườn, người phụ trách bộ sưu tập quản lý lịch ở đó, còn quản trị viên xem lịch sử.\n\nUI có thể ẩn nút hoặc route theo vai trò, nhưng đó chỉ là lớp trình bày. OWASP Broken Access Control nói việc kiểm soát phải nằm ở code server đáng tin cậy và mặc định từ chối.\n\nId của tenant hoặc vườn lấy từ URL hay header chỉ dùng để chọn, không chứng minh tư cách thành viên. Hãy gắn nó với danh tính đã đăng nhập. Đưa id vườn vào cache key phía client để dữ liệu không lẫn giữa các vườn, nhưng tách key không thay cho kiểm soát truy cập.\n\nRoute guard của SPA chạy sau khi JavaScript tải xong; nó chỉ chặn điều hướng về mặt UX, không thay cho phân quyền. `aria-disabled` vẫn cho control nhận focus và không chặn kích hoạt, nên bạn phải tự chặn handler. Server vẫn phải từ chối thao tác đó.\n\nHTTP 403 nghĩa là request bị từ chối và đăng nhập lại cũng không giúp: hãy giữ phiên và hiện trạng thái bị từ chối. Dùng 401 khi phiên thiếu hoặc không hợp lệ."
       },
       "keyPoints": [
         {
@@ -1871,8 +1871,8 @@
           "vi": "MDN: `aria-disabled` không tự chặn click hay kích hoạt bàn phím."
         },
         {
-          "en": "MDN: 403 means understood but refused; do not log the user out on 403 alone.",
-          "vi": "MDN: 403 nghĩa là hiểu request nhưng từ chối; đừng đăng xuất chỉ vì 403."
+          "en": "MDN: 403 means understood but refused, and signing in again does not help.",
+          "vi": "MDN: 403 nghĩa là server hiểu request nhưng từ chối, đăng nhập lại cũng không giúp."
         }
       ],
       "codeExamples": [
@@ -1909,8 +1909,8 @@
             "vi": "Vì sao `can()` không đủ cho bảo mật?"
           },
           "answer": {
-            "en": "It only mirrors permissions already sent to the browser. OWASP says access control must run in trusted server code on every request, because callers can hit APIs directly.",
-            "vi": "Nó chỉ phản chiếu permission đã gửi xuống trình duyệt. OWASP nói kiểm soát truy cập phải chạy trên server đáng tin mỗi request, vì caller có thể gọi API trực tiếp."
+            "en": "It only mirrors permissions already sent to the browser. The OWASP Authorization Cheat Sheet says authorization checks belong on the server for every request, because callers can hit APIs directly.",
+            "vi": "Nó chỉ phản chiếu permission đã gửi xuống trình duyệt. OWASP Authorization Cheat Sheet nói kiểm tra authorization phải ở server cho mọi request, vì caller có thể gọi API trực tiếp."
           }
         },
         {
@@ -2057,8 +2057,8 @@
     {
       "id": "realtime",
       "text": {
-        "en": "Walk backoff with jitter, per-frame batching for soil readings, and your HTTP resync after offline",
-        "vi": "Trình bày backoff có jitter, gom reading theo frame, và bước HTTP đồng bộ lại sau offline"
+        "en": "Walk through random-delay backoff, per-frame batching for soil readings, and your HTTP resync after offline",
+        "vi": "Trình bày backoff có độ trễ ngẫu nhiên, gom reading theo frame, và bước đồng bộ lại bằng HTTP sau khi offline"
       }
     },
     {
@@ -2821,6 +2821,20 @@
     },
     {
       "title": {
+        "en": "MDN: ARIA log role",
+        "vi": "MDN: ARIA log role"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/log_role"
+    },
+    {
+      "title": {
+        "en": "MDN: requestAnimationFrame",
+        "vi": "MDN: requestAnimationFrame"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+    },
+    {
+      "title": {
         "en": "13.1. WebSocket vs REST (in Vietnamese)",
         "vi": "13.1. WebSocket vs REST"
       },
@@ -2846,6 +2860,13 @@
         "vi": "MDN: 403 Forbidden"
       },
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403"
+    },
+    {
+      "title": {
+        "en": "MDN: 401 Unauthorized",
+        "vi": "MDN: 401 Unauthorized"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401"
     },
     {
       "title": {
