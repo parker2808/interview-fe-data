@@ -1546,6 +1546,200 @@
           }
         }
       ]
+    },
+    {
+      "id": "embedding",
+      "title": {
+        "en": "Putting your UI inside other sites",
+        "vi": "Đưa UI của bạn vào trang khác"
+      },
+      "priority": "P2",
+      "summary": {
+        "en": "Ship an embeddable plant search for the garden **example** with a versioned loader, strict `postMessage` checks, and headers that control who may frame your app.",
+        "vi": "Triển khai ô tìm cây có thể embed cho **ví dụ** vườn với loader có phiên bản, kiểm tra `postMessage` chặt, và header kiểm soát ai được frame app của bạn."
+      },
+      "explanation": {
+        "en": "In the garden **example**, marketing wants a plant search on the public site while the catalogue app stays on its own origin. Deliver UI as a **script** mounting into a host node, a **custom element** with shadow DOM for styles, or an **iframe** loading your origin.\n\nA script shares the host realm, so foreign CSS and scripts can break layout unless you encapsulate. An iframe adds a separate document and cookies, which helps on a less trusted host, but you must sync height and focus.\n\nUse `window.postMessage` across documents. MDN requires checking `event.origin` and `event.source`, then validating `event.data` shape. Pass an exact `targetOrigin`, not `*`, when the partner URL is fixed. Narrow data with a `kind` field like any API boundary.\n\nSend `Content-Security-Policy: frame-ancestors` so only approved parents embed your catalogue. Pin external loader scripts with Subresource Integrity. Shadow DOM stops casual style leakage; MDN says `closed` is not strong security. Version loader URLs, remove listeners on teardown, and keep secrets out of embed bundles.",
+        "vi": "Trong **ví dụ** vườn, marketing muốn ô tìm cây trên site công khai trong khi app danh mục giữ origin riêng. Đưa UI bằng **script** gắn node host, **custom element** dùng shadow DOM tách style, hoặc **iframe** tải origin của bạn.\n\nScript dùng chung realm với host, nên CSS và script lạ có thể phá layout trừ khi bạn đóng gói. Iframe thêm document và cookie riêng, hợp khi host ít tin cậy, nhưng bạn phải đồng bộ chiều cao và focus.\n\nGiao tiếp xuyên document bằng `window.postMessage`. MDN bắt kiểm `event.origin` và `event.source`, rồi validate dạng `event.data`. Truyền `targetOrigin` chính xác, không `*`, khi URL đối tác cố định. Thu hẹp data bằng trường `kind` như mọi ranh giới API.\n\nGửi `Content-Security-Policy: frame-ancestors` để chỉ trang cha được duyệt mới embed danh mục. Ghim script loader ngoài bằng Subresource Integrity. Shadow DOM chặn rò style tình cờ; MDN nói `closed` không phải bảo mật mạnh. Gắn phiên bản URL loader, gỡ listener khi teardown, và không đưa secret danh mục vào bundle embed."
+      },
+      "keyPoints": [
+        {
+          "en": "Script, custom element, or iframe: script shares the host realm; iframe isolates documents.",
+          "vi": "Script, custom element hoặc iframe: script dùng chung realm host; iframe tách document."
+        },
+        {
+          "en": "postMessage: check origin and source, narrow data shape, set targetOrigin when the partner URL is known.",
+          "vi": "postMessage: kiểm origin và source, thu hẹp dạng data, đặt targetOrigin khi biết URL đối tác."
+        },
+        {
+          "en": "frame-ancestors lists who may embed your pages; it is not the same as frame-src.",
+          "vi": "frame-ancestors liệt kê ai được embed trang bạn; khác frame-src."
+        },
+        {
+          "en": "SRI on external loader scripts pins file bytes; update hashes when you ship a new build.",
+          "vi": "SRI trên script loader ngoài ghim byte file; cập nhật hash khi ship build mới."
+        },
+        {
+          "en": "Shadow DOM is encapsulation for CSS and DOM queries, not a substitute for origin checks.",
+          "vi": "Shadow DOM là đóng gói cho CSS và truy vấn DOM, không thay kiểm origin."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "const TRUSTED = \"https://catalog.garden.example\"\n\ntype PlantPick = { kind: \"pick\"; id: string }\n\nfunction isPlantPick(data: unknown): data is PlantPick {\n  if (!data || typeof data !== \"object\") return false\n  const row = data as Record<string, unknown>\n  return row.kind === \"pick\" && typeof row.id === \"string\"\n}\n\nexport function onEmbedMessage(\n  handler: (id: string) => void,\n): () => void {\n  const listen = (raw: Event) => {\n    if (!(raw instanceof MessageEvent)) return\n    if (raw.origin !== TRUSTED) return\n    if (!isPlantPick(raw.data)) return\n    handler(raw.data.id)\n  }\n  window.addEventListener(\"message\", listen)\n  return () => window.removeEventListener(\"message\", listen)\n}",
+            "vi": "const TRUSTED = \"https://catalog.garden.example\"\n\ntype PlantPick = { kind: \"pick\"; id: string }\n\nfunction isPlantPick(data: unknown): data is PlantPick {\n  if (!data || typeof data !== \"object\") return false\n  const row = data as Record<string, unknown>\n  return row.kind === \"pick\" && typeof row.id === \"string\"\n}\n\nexport function onEmbedMessage(\n  handler: (id: string) => void,\n): () => void {\n  const listen = (raw: Event) => {\n    if (!(raw instanceof MessageEvent)) return\n    if (raw.origin !== TRUSTED) return\n    if (!isPlantPick(raw.data)) return\n    handler(raw.data.id)\n  }\n  window.addEventListener(\"message\", listen)\n  return () => window.removeEventListener(\"message\", listen)\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Trusting postMessage data after checking origin but skipping shape validation.",
+          "vi": "Tin postMessage data sau khi kiểm origin nhưng bỏ qua kiểm dạng."
+        },
+        {
+          "en": "Using targetOrigin `*` when a specific partner origin is known.",
+          "vi": "Dùng targetOrigin `*` khi đã biết origin đối tác cụ thể."
+        },
+        {
+          "en": "Treating Shadow DOM closed mode as a security boundary against hostile hosts.",
+          "vi": "Coi shadow DOM chế độ closed là ranh giới bảo mật chống host độc hại."
+        },
+        {
+          "en": "Embedding the catalogue without frame-ancestors while partner domains change often.",
+          "vi": "Embed danh mục không có frame-ancestors trong khi domain đối tác hay đổi."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why check event.origin and validate event.data for embed messages?",
+            "vi": "Vì sao phải kiểm event.origin và validate event.data cho message embed?"
+          },
+          "answer": {
+            "en": "MDN says any window in the frame tree can dispatch a message, so origin identifies the sender. Data can be hostile even from a allowed origin, so you still narrow its shape before use.",
+            "vi": "MDN nói mọi window trong cây frame có thể gửi message, nên origin nhận diện người gửi. Data vẫn có thể độc hại dù origin được phép, nên bạn vẫn thu hẹp dạng trước khi dùng."
+          }
+        },
+        {
+          "question": {
+            "en": "What does frame-ancestors control compared with frame-src?",
+            "vi": "frame-ancestors kiểm soát gì so với frame-src?"
+          },
+          "answer": {
+            "en": "MDN documents frame-ancestors as which parent sources may embed your page. frame-src limits where your page may load frames from. They answer opposite directions.",
+            "vi": "MDN mô tả frame-ancestors là nguồn cha nào được embed trang bạn. frame-src giới hạn trang bạn tải frame từ đâu. Hai directive trả lời hai hướng ngược nhau."
+          }
+        },
+        {
+          "question": {
+            "en": "Why pin a third-party loader with SRI?",
+            "vi": "Vì sao ghim loader bên thứ ba bằng SRI?"
+          },
+          "answer": {
+            "en": "MDN states SRI lets the browser verify fetched script or stylesheet bytes against a hash you provide, which limits supply-chain tampering on assets you do not self-host.",
+            "vi": "MDN nói SRI cho trình duyệt đối chiếu byte script hoặc stylesheet tải về với hash bạn cung cấp, hạn chế sửa supply chain trên asset không tự host."
+          }
+        }
+      ]
+    },
+    {
+      "id": "browser-editors",
+      "title": {
+        "en": "Text and code editors in the browser",
+        "vi": "Trình soạn văn bản và code trong trình duyệt"
+      },
+      "priority": "P2",
+      "summary": {
+        "en": "Add a JSON schedule editor for the garden **example** with lazy-loaded Monaco or modular CodeMirror, workers for heavy language work, and LSP-style providers kept behind your API.",
+        "vi": "Thêm editor JSON lịch tưới cho **ví dụ** vườn với Monaco tải lazy hoặc CodeMirror module, worker cho phần ngôn ngữ nặng, và provider kiểu LSP sau API của bạn."
+      },
+      "explanation": {
+        "en": "In the garden **example**, curators edit schedule JSON beside a preview. A real editor needs stable cursors, undo, tokens, and completions without blocking the main thread.\n\n**Monaco Editor** ships the VS Code core. Its README separates models, editors, and providers that map to Language Server Protocol features. Language services use **web workers** off the UI thread; production builds still need correct worker URLs.\n\n**CodeMirror 6** is modular (`@codemirror/state`, `@codemirror/view`, language packs). The system guide has you compose extensions instead of one monolithic IDE bundle.\n\n**Lazy-load** the editor on the route that opens it. Internal build-tools notes link multi-megabyte chunks to Monaco with accidental barrel imports. Call `dispose()` when the panel unmounts.\n\nRich diagnostics often use a **language server** over LSP JSON-RPC. Browser apps usually proxy that through your API instead of exposing disk access. Align model URIs with what the server expects.",
+        "vi": "Trong **ví dụ** vườn, người phụ trách sửa JSON lịch tưới cạnh bản xem trước. Editor thật cần con trỏ ổn định, undo, token và completion mà không chặn main thread.\n\n**Monaco Editor** mang lõi VS Code. README tách model, editor và provider map sang tính năng Language Server Protocol. Dịch vụ ngôn ngữ dùng **web worker** ngoài UI thread; bản production vẫn cần URL worker đúng.\n\n**CodeMirror 6** module (`@codemirror/state`, `@codemirror/view`, gói ngôn ngữ). System guide bảo bạn lắp extension thay vì một bundle IDE khối.\n\n**Lazy-load** editor trên route mở panel. Ghi chú build-tools nội bộ gắn chunk nhiều MB với Monaco kèm import barrel vô tình. Gọi `dispose()` khi panel unmount.\n\nDiagnostic sâu thường qua **language server** theo JSON-RPC LSP. App trình duyệt hay proxy qua API thay vì mở quyền đọc disk. Căn URI model với điều server mong đợi."
+      },
+      "keyPoints": [
+        {
+          "en": "Monaco bundles VS Code editing; models, editors, and providers are separate concepts.",
+          "vi": "Monaco gói soạn thảo VS Code; model, editor và provider là khái niệm tách."
+        },
+        {
+          "en": "CodeMirror 6 is modular: install state, view, commands, and only the language packs you need.",
+          "vi": "CodeMirror 6 module: cài state, view, command và chỉ gói ngôn ngữ bạn cần."
+        },
+        {
+          "en": "Monaco language services use web workers; fix worker URLs for production, not only dev.",
+          "vi": "Dịch vụ ngôn ngữ Monaco dùng web worker; sửa URL worker cho production, không chỉ dev."
+        },
+        {
+          "en": "Lazy-load the editor chunk on the screen that needs it; dispose models and editors on unmount.",
+          "vi": "Lazy-load chunk editor trên màn cần; dispose model và editor khi unmount."
+        },
+        {
+          "en": "LSP standardises editor-to-language-server messages; browser apps usually proxy via your API.",
+          "vi": "LSP chuẩn hóa message editor–language server; app trình duyệt thường proxy qua API bạn."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "import type * as Monaco from \"monaco-editor\"\n\nlet editor: Monaco.editor.IStandaloneCodeEditor | null = null\n\nexport async function mountJsonEditor(\n  host: HTMLElement,\n  value: string,\n): Promise<() => void> {\n  const monaco = await import(\"monaco-editor\")\n  editor = monaco.editor.create(host, {\n    value,\n    language: \"json\",\n    automaticLayout: true,\n  })\n  return () => {\n    editor?.dispose()\n    editor = null\n  }\n}",
+            "vi": "import type * as Monaco from \"monaco-editor\"\n\nlet editor: Monaco.editor.IStandaloneCodeEditor | null = null\n\nexport async function mountJsonEditor(\n  host: HTMLElement,\n  value: string,\n): Promise<() => void> {\n  const monaco = await import(\"monaco-editor\")\n  editor = monaco.editor.create(host, {\n    value,\n    language: \"json\",\n    automaticLayout: true,\n  })\n  return () => {\n    editor?.dispose()\n    editor = null\n  }\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Importing Monaco on the app shell route and paying the chunk cost on every first visit.",
+          "vi": "Import Monaco trên route shell app và trả giá chunk mọi lần vào lần đầu."
+        },
+        {
+          "en": "Skipping dispose() and leaving model listeners after the curator closes the panel.",
+          "vi": "Bỏ dispose() và để listener model sau khi người phụ trách đóng panel."
+        },
+        {
+          "en": "Assuming a VS Code extension works in Monaco without an LSP-backed server you host.",
+          "vi": "Tưởng extension VS Code chạy trên Monaco mà không có server LSP bạn host."
+        },
+        {
+          "en": "Running heavy parsing on the main thread because workers were never wired in the build.",
+          "vi": "Parse nặng trên main thread vì build chưa nối worker."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why lazy-load Monaco for a schedule editor screen?",
+            "vi": "Vì sao lazy-load Monaco cho màn editor lịch?"
+          },
+          "answer": {
+            "en": "Monaco is a large dependency. Dynamic import keeps the initial route bundle smaller until the user opens the editor screen, matching how you gate other heavy UI.",
+            "vi": "Monaco là dependency lớn. Dynamic import giữ bundle route ban đầu nhỏ đến khi người dùng mở màn editor, giống cách bạn giới hạn UI nặng khác."
+          }
+        },
+        {
+          "question": {
+            "en": "What problem do Monaco web workers solve?",
+            "vi": "Web worker của Monaco giải quyết vấn đề gì?"
+          },
+          "answer": {
+            "en": "The Monaco README says language services create workers to compute heavy language features outside the UI thread so typing stays responsive.",
+            "vi": "README Monaco nói dịch vụ ngôn ngữ tạo worker để tính tính năng ngôn ngữ nặng ngoài UI thread để gõ vẫn mượt."
+          }
+        },
+        {
+          "question": {
+            "en": "When is CodeMirror 6 a better fit than Monaco?",
+            "vi": "Khi nào CodeMirror 6 hợp hơn Monaco?"
+          },
+          "answer": {
+            "en": "When you need a smaller composed surface: the CodeMirror guide emphasises picking packages and extensions instead of one full IDE bundle.",
+            "vi": "Khi bạn cần bề mặt lắp ghép nhỏ hơn: guide CodeMirror nhấn mạnh chọn package và extension thay vì một bundle IDE đầy đủ."
+          }
+        }
+      ]
     }
   ],
   "knowledgeBaseRefs": [],
@@ -1650,6 +1844,20 @@
       "text": {
         "en": "Walk triage, reproduce, mitigate, rollback, and postmortem steps for one garden release spike",
         "vi": "Trình bày các bước xử lý ban đầu, tái hiện, giảm thiểu, rollback và postmortem cho một đợt lỗi sau release ở ví dụ vườn"
+      }
+    },
+    {
+      "id": "embedding",
+      "text": {
+        "en": "Sketch iframe versus script embed for the plant search and list three checks before you trust postMessage",
+        "vi": "Phác iframe so với script embed cho ô tìm cây và liệt kê ba bước kiểm trước khi tin postMessage"
+      }
+    },
+    {
+      "id": "browser-editors",
+      "text": {
+        "en": "Compare Monaco versus CodeMirror for a JSON schedule panel and say when you would lazy-load and dispose",
+        "vi": "So Monaco với CodeMirror cho panel JSON lịch và nêu khi nào lazy-load và dispose"
       }
     }
   ],
@@ -2297,6 +2505,76 @@
         "vi": "Playbook lỗi tăng đột biến với feature flag"
       },
       "url": "/docs/vi/monitoring#196-playbook-feature-flag-error-spike"
+    },
+    {
+      "title": {
+        "en": "Window.postMessage(), MDN",
+        "vi": "Window.postMessage(), MDN"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"
+    },
+    {
+      "title": {
+        "en": "Using shadow DOM, MDN",
+        "vi": "Using shadow DOM, MDN"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM"
+    },
+    {
+      "title": {
+        "en": "CSP frame-ancestors, MDN",
+        "vi": "CSP frame-ancestors, MDN"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors"
+    },
+    {
+      "title": {
+        "en": "Subresource Integrity, MDN",
+        "vi": "Subresource Integrity, MDN"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+    },
+    {
+      "title": {
+        "en": "10.1. Phòng chống XSS (in Vietnamese)",
+        "vi": "10.1. Phòng chống XSS"
+      },
+      "url": "/docs/vi/security#101-phong-chong-xss"
+    },
+    {
+      "title": {
+        "en": "Monaco Editor README",
+        "vi": "Monaco Editor README"
+      },
+      "url": "https://raw.githubusercontent.com/microsoft/monaco-editor/main/README.md"
+    },
+    {
+      "title": {
+        "en": "CodeMirror System Guide",
+        "vi": "CodeMirror System Guide"
+      },
+      "url": "https://codemirror.net/docs/guide/"
+    },
+    {
+      "title": {
+        "en": "Language Server Protocol",
+        "vi": "Language Server Protocol"
+      },
+      "url": "https://microsoft.github.io/language-server-protocol/"
+    },
+    {
+      "title": {
+        "en": "Web Workers API, MDN",
+        "vi": "Web Workers API, MDN"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API"
+    },
+    {
+      "title": {
+        "en": "12.3. Debug một main chunk 3 MB thế nào (in Vietnamese)",
+        "vi": "12.3. Debug một main chunk 3 MB thế nào"
+      },
+      "url": "/docs/vi/build-tools#123-debug-main-chunk-3mb-nhu-the-nao"
     }
   ]
 }
