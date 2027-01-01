@@ -1445,6 +1445,107 @@
           }
         }
       ]
+    },
+    {
+      "id": "after-launch",
+      "title": {
+        "en": "After launch support",
+        "vi": "Hỗ trợ sau khi phát hành"
+      },
+      "priority": "P1",
+      "summary": {
+        "en": "Run a short playbook after release: triage with tagged signals, reproduce on a matching build, mitigate, roll back the deploy when needed, then write a blameless postmortem.",
+        "vi": "Chạy playbook ngắn sau release: xử lý ban đầu với tín hiệu có tag, tái hiện trên build khớp production, giảm thiểu, rollback deploy khi cần, rồi viết postmortem không đổ lỗi."
+      },
+      "explanation": {
+        "en": "In the garden **example**, curators report a blank plant detail panel right after a catalog release. A support playbook keeps the team aligned instead of guessing.\n\n**Triage** means classifying severity and stopping visible harm. Google's incident guidance says to stop the bleeding, restore service, and preserve evidence. Declare early when customers can see it, a second team is needed, or it stays unsolved after about an hour. Tie each client report to a **release** id and **route** so dashboards answer whether a deploy caused the spike.\n\n**Reproduce** on a build that matches production: same commit, flags, and API. The `error` event does not catch unhandled promise rejections; listen to `unhandledrejection` too. Flush a small JSON queue on `visibilitychange`, not `unload`. `sendBeacon` returns true when data is queued, not when the server stored it.\n\n**Mitigate** with the smallest safe change: turn off a bad feature flag, route to a static list, or show a clear maintenance message. Kill switches can disable non-vital UI; they are not authorization and they do not undo data already written. Compare field **Core Web Vitals** (LCP, INP, CLS) at the 75th percentile by mobile and desktop, not as one site average.\n\n**Roll back** the deploy as in the **testing-delivery** lesson: re-point production to the last good build artifact; that does not reverse database writes. **Write up** a blameless postmortem recording impact, mitigation, contributing causes, and tracked follow-ups.",
+        "vi": "Trong **ví dụ** vườn, người phụ trách báo panel chi tiết cây trống ngay sau khi phát hành danh mục. Playbook hỗ trợ giúp cả nhóm cùng hướng thay vì đoán mò.\n\n**Xử lý ban đầu** là phân loại mức độ và dừng hậu quả người dùng thấy được. Hướng dẫn incident của Google nói cần cầm máu, phục hồi dịch vụ và giữ bằng chứng. Khai báo sớm khi khách thấy được, cần thêm một nhóm, hoặc sau khoảng một giờ vẫn chưa xử lý xong. Gắn mỗi báo cáo client với id **release** và **route** để biểu đồ trả lời deploy có gây đỉnh lỗi hay không.\n\n**Tái hiện** trên build khớp production: cùng commit, flag và API. Sự kiện `error` không bắt promise bị reject chưa xử lý; hãy lắng nghe cả `unhandledrejection`. Gửi hàng đợi JSON nhỏ khi `visibilitychange`, không dùng `unload`. `sendBeacon` trả true khi dữ liệu đã xếp hàng, chưa chứng minh server đã lưu.\n\n**Giảm thiểu** bằng thay đổi an toàn nhỏ nhất: tắt feature flag lỗi, chuyển sang danh sách tĩnh, hoặc hiện thông báo bảo trì rõ. Kill switch có thể tắt UI không thiết yếu; đó không phải kiểm soát quyền và không hoàn tác dữ liệu đã ghi. So **Core Web Vitals** thực địa (LCP, INP, CLS) ở phân vị 75 theo mobile và desktop, không gộp thành một trung bình cho cả site.\n\n**Rollback** deploy như bài **testing-delivery**: trỏ production về artifact build ổn định trước; điều đó không đảo ngược dữ liệu đã ghi database. **Viết báo cáo** postmortem không đổ lỗi, ghi impact, cách giảm thiểu, nguyên nhân góp phần và việc theo dõi sau đó."
+      },
+      "keyPoints": [
+        {
+          "en": "Triage: stop visible harm, restore service, and tag reports with release and route.",
+          "vi": "Xử lý ban đầu: dừng hậu quả thấy được, phục hồi dịch vụ, gắn release, route."
+        },
+        {
+          "en": "Reproduce with matching commit, flags, and API; listen to error and unhandledrejection.",
+          "vi": "Tái hiện với commit, flag và API khớp; lắng nghe error và unhandledrejection."
+        },
+        {
+          "en": "sendBeacon true means queued; flush on visibilitychange, not unload.",
+          "vi": "sendBeacon true nghĩa đã xếp hàng; gửi khi visibilitychange, không unload."
+        },
+        {
+          "en": "Mitigate with flags or fallback UI; flags are not auth and do not undo writes.",
+          "vi": "Giảm thiểu bằng flag hoặc UI dự phòng; flag không thay auth và không hoàn tác ghi."
+        },
+        {
+          "en": "Rollback deploy re-points the last good artifact; database data may still change.",
+          "vi": "Rollback deploy trỏ lại artifact ổn; dữ liệu database vẫn có thể đã đổi."
+        },
+        {
+          "en": "Postmortem: blameless record of impact, mitigation, causes, and follow-ups.",
+          "vi": "Postmortem không đổ lỗi: impact, giảm thiểu, nguyên nhân, theo dõi."
+        }
+      ],
+      "codeExamples": [
+        {
+          "lang": "ts",
+          "code": {
+            "en": "type Report = { release: string; route: string; name: string }\nconst queue: Report[] = []\n\nexport function watch(release: string, route: () => string) {\n  const add = (reason: unknown) => {\n    // Send the error class only: messages may hold user data.\n    const name = reason instanceof Error ? reason.name : \"NonError\"\n    queue.push({ release, route: route(), name })\n  }\n  window.addEventListener(\"error\", (e) => add(e.error))\n  window.addEventListener(\"unhandledrejection\", (e) => {\n    add(e.reason)\n  })\n  document.addEventListener(\"visibilitychange\", () => {\n    if (document.visibilityState !== \"hidden\") return\n    if (queue.length === 0) return\n    const body = JSON.stringify(queue)\n    // true means queued, not received by the server\n    if (navigator.sendBeacon(\"/client-errors\", body)) {\n      queue.length = 0\n    }\n  })\n}",
+            "vi": "type Report = { release: string; route: string; name: string }\nconst queue: Report[] = []\n\nexport function watch(release: string, route: () => string) {\n  const add = (reason: unknown) => {\n    // Chỉ gửi loại lỗi: message có thể chứa dữ liệu người dùng.\n    const name = reason instanceof Error ? reason.name : \"NonError\"\n    queue.push({ release, route: route(), name })\n  }\n  window.addEventListener(\"error\", (e) => add(e.error))\n  window.addEventListener(\"unhandledrejection\", (e) => {\n    add(e.reason)\n  })\n  document.addEventListener(\"visibilitychange\", () => {\n    if (document.visibilityState !== \"hidden\") return\n    if (queue.length === 0) return\n    const body = JSON.stringify(queue)\n    // true là đã xếp hàng, chưa phải server đã nhận\n    if (navigator.sendBeacon(\"/client-errors\", body)) {\n      queue.length = 0\n    }\n  })\n}"
+          }
+        }
+      ],
+      "commonMistakes": [
+        {
+          "en": "Treating sendBeacon true as proof the server stored the report.",
+          "vi": "Coi sendBeacon trả true là server đã lưu báo cáo."
+        },
+        {
+          "en": "Using only the error listener and missing unhandled promise rejections.",
+          "vi": "Chỉ lắng nghe error và bỏ sót promise reject chưa xử lý."
+        },
+        {
+          "en": "Expecting a feature flag rollback to undo database rows already committed.",
+          "vi": "Tưởng rollback feature flag sẽ hoàn tác hàng database đã commit."
+        },
+        {
+          "en": "Comparing Web Vitals as one site average instead of 75th percentile per device type.",
+          "vi": "So sánh Web Vitals bằng trung bình cả site thay vì phân vị 75 theo loại thiết bị."
+        }
+      ],
+      "selfCheck": [
+        {
+          "question": {
+            "en": "Why listen to unhandledrejection in addition to error?",
+            "vi": "Vì sao cần lắng nghe unhandledrejection ngoài error?"
+          },
+          "answer": {
+            "en": "MDN documents that rejected promises without a handler do not fire the error event; they surface on unhandledrejection instead.",
+            "vi": "MDN ghi promise bị reject mà không có handler không kích hoạt sự kiện error; chúng xuất hiện ở unhandledrejection."
+          }
+        },
+        {
+          "question": {
+            "en": "What does rollback change according to testing-delivery?",
+            "vi": "Theo bài testing-delivery, rollback đổi điều gì?"
+          },
+          "answer": {
+            "en": "It re-points production to a prior build artifact. The lesson states that rollback does not undo database writes.",
+            "vi": "Nó trỏ production về artifact build trước. Bài học nói rollback không hoàn tác dữ liệu đã ghi database."
+          }
+        },
+        {
+          "question": {
+            "en": "When should you declare an incident during triage?",
+            "vi": "Khi xử lý ban đầu, lúc nào khai báo incident?"
+          },
+          "answer": {
+            "en": "When customers can see the problem, another team is needed, or it remains unsolved after about an hour. Early declaration is better than waiting.",
+            "vi": "Khi khách thấy được sự cố, cần thêm một nhóm, hoặc sau khoảng một giờ vẫn chưa xử lý xong. Khai báo sớm tốt hơn chờ đến phút cuối."
+          }
+        }
+      ]
     }
   ],
   "knowledgeBaseRefs": [],
@@ -1542,6 +1643,13 @@
       "text": {
         "en": "Walk load() branches, TanStack status vs fetchStatus, and Deprecation versus Sunset headers",
         "vi": "Giải thích nhánh load(), status TanStack so với fetchStatus, và header Deprecation so với Sunset"
+      }
+    },
+    {
+      "id": "after-launch",
+      "text": {
+        "en": "Walk triage, reproduce, mitigate, rollback, and postmortem steps for one garden release spike",
+        "vi": "Trình bày các bước xử lý ban đầu, tái hiện, giảm thiểu, rollback và postmortem cho một đợt lỗi sau release ở ví dụ vườn"
       }
     }
   ],
@@ -2126,6 +2234,69 @@
         "vi": "Loading, error, empty và optimistic UI"
       },
       "url": "/docs/vi/networking#133-loading-error-empty-va-optimistic-ui"
+    },
+    {
+      "title": {
+        "en": "Web Vitals",
+        "vi": "Web Vitals"
+      },
+      "url": "https://web.dev/articles/vitals"
+    },
+    {
+      "title": {
+        "en": "web-vitals library (README)",
+        "vi": "Thư viện web-vitals (README)"
+      },
+      "url": "https://github.com/GoogleChrome/web-vitals"
+    },
+    {
+      "title": {
+        "en": "Navigator.sendBeacon()",
+        "vi": "Navigator.sendBeacon()"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon"
+    },
+    {
+      "title": {
+        "en": "Window: unhandledrejection event",
+        "vi": "Window: sự kiện unhandledrejection"
+      },
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/unhandledrejection_event"
+    },
+    {
+      "title": {
+        "en": "Vite build options",
+        "vi": "Tùy chọn build Vite"
+      },
+      "url": "https://vite.dev/config/build-options"
+    },
+    {
+      "title": {
+        "en": "Google SRE: Managing incidents",
+        "vi": "Google SRE: Quản lý incident"
+      },
+      "url": "https://sre.google/sre-book/managing-incidents/"
+    },
+    {
+      "title": {
+        "en": "Google SRE: Postmortem culture",
+        "vi": "Google SRE: Văn hóa postmortem"
+      },
+      "url": "https://sre.google/sre-book/postmortem-culture/"
+    },
+    {
+      "title": {
+        "en": "Feature toggles",
+        "vi": "Feature toggle"
+      },
+      "url": "https://martinfowler.com/articles/feature-toggles.html"
+    },
+    {
+      "title": {
+        "en": "Feature flag error spike playbook (in Vietnamese)",
+        "vi": "Playbook lỗi tăng đột biến với feature flag"
+      },
+      "url": "/docs/vi/monitoring#196-playbook-feature-flag-error-spike"
     }
   ]
 }
