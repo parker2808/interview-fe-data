@@ -64,6 +64,7 @@
 - (uncertain) anything not confirmed by Parker is listed here before acting on it.
 
 ## 9. Changelog
+- 2027-01-01: Whole-pack consistency fixes for draft study pack `enterprise-frontend-interview`.
 - 2027-01-01: Fix study pack interview question wording after review (PR 90).
 - 2027-01-01: Draft 16 interview questions and 8 questions to ask for study pack `enterprise-frontend-interview`.
 - 2027-01-01: Review fixes for study pack lessons `realtime` and `roles-permissions`.
