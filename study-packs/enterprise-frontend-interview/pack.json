@@ -1067,11 +1067,11 @@
       "priority": "P1",
       "summary": {
         "en": "Treat change history as append-only audit events with server-side permission checks, show times in the viewer's zone, and build exports on the server with CSV injection defenses.",
-        "vi": "Coi lịch sử thay đổi là sự kiện audit chỉ thêm trên server có kiểm tra quyền, hiển thị giờ theo múi người xem, và tạo export trên server với biện pháp chống CSV injection."
+        "vi": "Coi lịch sử thay đổi là các sự kiện audit chỉ ghi thêm, kiểm tra quyền trên server, hiển thị giờ theo múi của người xem, và tạo file export trên server có chống CSV injection."
       },
       "explanation": {
-        "en": "In the garden **example**, an administrator reviews who changed a plant's watering rule before approving the next season. That trail is not the same as application debug logs: audit events answer who did what, on which record, at what instant, while keeping secrets out of the stream.\n\nA practical event stores a UTC timestamp, actor id, entity type and id, and a summary of the change. OWASP logging guidance groups audit trails with change and export history, often stored and access-controlled separately from security event logs, with access to the trail itself logged.\n\nDisplay uses an instant plus an IANA time zone name. A stored instant does not carry its own zone label. `Intl.DateTimeFormat` with a `timeZone` option formats that instant for curators in **example** city `Asia/Ho_Chi_Minh`. Storing UTC does not by itself define a recurring local wall time; schedule rules still need an explicit zone in the data model.\n\nExports belong on the server. Check authorization on every export request; hiding the download control does not enforce policy. Large jobs can return **202 Accepted** while work continues offline—the status means accepted, not finished, and the app needs its own job status and download link when ready.\n\nCSV output must quote fields that contain commas or line breaks and treat cells that start with `=`, `+`, `-`, `@`, or certain control characters as formula risks: prefix or quote so spreadsheet tools are less likely to execute them. That reduces risk; it does not guarantee every consumer stays safe.",
-        "vi": "Trong **ví dụ** vườn, quản trị viên xem ai đổi quy tắc tưới của một cây trước khi duyệt mùa tới. Dòng đó không trùng log debug của ứng dụng: sự kiện audit trả lời ai làm gì, trên bản ghi nào, lúc nào, đồng thời không ghi secret vào luồng.\n\nMột sự kiện thực tế lưu timestamp UTC, id tác nhân, loại và id thực thể, cùng tóm tắt thay đổi. Hướng dẫn logging OWASP gom audit trail với lịch sử đổi và export, thường lưu và kiểm soát truy cập tách khỏi log sự kiện bảo mật, và việc đọc trail cũng nên được ghi lại.\n\nHiển thị dùng một instant và tên múi giờ IANA. Instant lưu không mang nhãn zone riêng. `Intl.DateTimeFormat` với tùy chọn `timeZone` format instant đó cho người phụ trách ở **ví dụ** thành phố `Asia/Ho_Chi_Minh`. Chỉ lưu UTC không tự định nghĩa giờ địa phương lặp lại; luật lịch vẫn cần zone rõ trong model dữ liệu.\n\nExport nên chạy trên server. Kiểm tra quyền mỗi request export; ẩn nút tải không thay enforce. Job lớn có thể trả **202 Accepted** trong khi xử lý nền; status này nghĩa là đã nhận, chưa xong, và app cần trạng thái job riêng cùng link tải khi sẵn sàng.\n\nCSV phải quote field có dấu phẩy hoặc xuống dòng và coi ô bắt đầu bằng `=`, `+`, `-`, `@` hoặc một số ký tự điều khiển là rủi ro công thức: thêm tiền tố hoặc quote để công cụ bảng tính ít chạy chúng hơn. Cách này giảm rủi ro; không đảm bảo mọi consumer đều an toàn."
+        "en": "In the garden **example**, an administrator reviews who changed a plant's watering rule before approving the next season. That trail differs from debug logs: audit events answer who did what, on which record and when, while keeping secrets out.\n\nA practical event stores a UTC timestamp, actor id, entity type and id, and a change summary. OWASP logging guidance gives data changes and exports as audit trail examples, says such trails are often best kept apart from security event logs, and says access to logs must be recorded.\n\nDisplay uses an instant plus an IANA time zone name. A stored instant carries no zone label. `Intl.DateTimeFormat` with a `timeZone` option formats it for curators in **example** city `Asia/Ho_Chi_Minh`. Storing UTC does not define a recurring local wall time; schedule rules still need an explicit zone in the data model.\n\nExports belong on the server. Check authorization on every export request; hiding the download control enforces nothing. Large jobs can return **202 Accepted** and run in the background. That status means accepted, not finished, so the app needs its own job status and download link.\n\nCSV output must quote fields that contain commas or line breaks. Cells that start with `=`, `+`, `-`, `@` or certain control characters are formula risks: prefix them with a single quote, wrap the field in quotes and double inner quotes. This reduces risk but does not make every spreadsheet safe.",
+        "vi": "Trong **ví dụ** về khu vườn, quản trị viên xem ai đã đổi quy tắc tưới của một cây trước khi duyệt mùa tới. Lịch sử này khác log debug: sự kiện audit trả lời ai làm gì, trên bản ghi nào, lúc nào, và không chứa secret.\n\nMột sự kiện thường lưu timestamp UTC, id người thực hiện, loại và id của entity, cùng tóm tắt thay đổi. Hướng dẫn logging của OWASP lấy việc sửa dữ liệu và export làm ví dụ cho audit trail, cho biết audit trail thường nên tách khỏi log sự kiện bảo mật, và việc truy cập log phải được ghi lại.\n\nKhi hiển thị, bạn cần một instant và tên múi giờ IANA. Instant đã lưu không kèm nhãn múi giờ. `Intl.DateTimeFormat` với tùy chọn `timeZone` format instant đó cho người phụ trách ở thành phố **ví dụ** `Asia/Ho_Chi_Minh`. Lưu UTC chưa xác định được giờ địa phương của lịch lặp; quy tắc lịch vẫn cần múi giờ rõ ràng trong data model.\n\nExport nên chạy trên server. Kiểm tra quyền ở mỗi request export; ẩn nút tải không chặn được gì. Job lớn có thể trả **202 Accepted** rồi chạy nền. Status này nghĩa là đã nhận, chưa xong, nên app cần trạng thái job và link tải riêng.\n\nCSV phải quote field có dấu phẩy hoặc xuống dòng. Ô bắt đầu bằng `=`, `+`, `-`, `@` hoặc một số ký tự điều khiển có rủi ro bị chạy như công thức: thêm dấu nháy đơn ở đầu, bọc field trong ngoặc kép và nhân đôi ngoặc kép bên trong. Cách này giảm rủi ro nhưng không làm mọi bảng tính an toàn."
       },
       "keyPoints": [
         {
@@ -1083,16 +1083,16 @@
           "vi": "Giữ audit trail có kiểm soát truy cập, tách khỏi log debug ồn ào; ghi ai đọc trail."
         },
         {
-          "en": "Format instants with `Intl.DateTimeFormat` and an IANA zone; UTC storage alone does not fix recurring local times.",
-          "vi": "Format instant bằng `Intl.DateTimeFormat` và zone IANA; chỉ lưu UTC không sửa giờ địa phương lặp."
+          "en": "Format instants with `Intl.DateTimeFormat` and an IANA zone; UTC storage alone does not define recurring local times.",
+          "vi": "Format instant bằng `Intl.DateTimeFormat` và zone IANA; chỉ lưu UTC thì chưa xác định được giờ của lịch lặp."
         },
         {
-          "en": "Authorize exports on the server; **202** means the job started, not that the file is ready.",
-          "vi": "Ủy quyền export trên server; **202** nghĩa là job đã bắt đầu, không phải file đã sẵn sàng."
+          "en": "Authorize exports on the server; **202** means the request was accepted, not that the file is ready.",
+          "vi": "Kiểm tra quyền export trên server; **202** nghĩa là request đã được nhận, chưa phải file đã sẵn sàng."
         },
         {
-          "en": "Prefix or quote risky CSV cells; quoting commas alone does not stop formula injection.",
-          "vi": "Thêm tiền tố hoặc quote ô CSV rủi ro; chỉ quote dấu phẩy không chặn CSV injection."
+          "en": "Prefix and quote risky CSV cells; quoting alone does not stop formula injection.",
+          "vi": "Thêm tiền tố và bọc ngoặc kép cho ô CSV rủi ro; chỉ quote thì không chặn được formula injection."
         }
       ],
       "codeExamples": [
@@ -1107,7 +1107,7 @@
       "commonMistakes": [
         {
           "en": "Treating the application log as the audit trail, or assuming a database row cannot be altered without detection.",
-          "vi": "Coi application log là audit trail, hoặc nghĩ hàng database không thể sửa mà không phát hiện."
+          "vi": "Coi application log là audit trail, hoặc nghĩ một dòng trong database không thể bị sửa mà không ai biết."
         },
         {
           "en": "Hiding the export button on the client while the API still serves any authenticated session.",
@@ -1115,7 +1115,7 @@
         },
         {
           "en": "Telling users the export succeeded as soon as the API returns **202**.",
-          "vi": "Báo export thành công ngay khi API trả **202**, dù job chưa xong."
+          "vi": "Báo export thành công ngay khi API trả **202**."
         },
         {
           "en": "Believing RFC-style quoting alone makes spreadsheet imports safe from formula injection.",
@@ -1136,21 +1136,21 @@
         {
           "question": {
             "en": "Why show garden curators times in `Asia/Ho_Chi_Minh` while the API stores UTC?",
-            "vi": "Vì sao hiển thị giờ `Asia/Ho_Chi_Minh` cho vườn khi API lưu UTC?"
+            "vi": "Vì sao người phụ trách vườn xem giờ `Asia/Ho_Chi_Minh` khi API lưu UTC?"
           },
           "answer": {
             "en": "The instant is universal; the zone formats wall-clock time for the reader. Storage stays comparable across regions while labels match local expectations.",
-            "vi": "Instant là chung; zone format giờ trên đồng hồ cho người đọc. Lưu trữ so sánh được giữa vùng còn nhãn khớp kỳ vọng địa phương."
+            "vi": "Instant là một thời điểm chung; múi giờ quyết định giờ hiển thị cho người đọc. Dữ liệu lưu vẫn so sánh được giữa các vùng, còn giờ hiển thị khớp với giờ địa phương."
           }
         },
         {
           "question": {
-            "en": "Why prefix `'-5'` in csvCell even though it is a number?",
-            "vi": "Vì sao csvCell thêm tiền tố cho `'-5'` dù đó là số?"
+            "en": "Why does csvCell prefix `-5` even though it looks like a number?",
+            "vi": "Vì sao csvCell vẫn thêm tiền tố cho `-5` dù trông nó là số?"
           },
           "answer": {
-            "en": "Spreadsheets treat a leading minus like a formula start. The risky-prefix rule also catches negative numeric strings, so document that trade-off or narrow the regex if only text fields are exported.",
-            "vi": "Bảng tính coi dấu trừ đầu như bắt đầu công thức. Rule tiền tố rủi ro cũng chạm chuỗi số âm, nên ghi rõ trade-off hoặc thu hẹp regex nếu chỉ export field chữ."
+            "en": "Spreadsheets can treat a leading minus as the start of a formula. The rule also catches negative numbers passed as strings. Skip the prefix only for values the server has verified are numbers; keep it for all text fields.",
+            "vi": "Bảng tính có thể coi dấu trừ ở đầu là bắt đầu công thức. Rule này cũng bắt cả số âm ở dạng chuỗi. Chỉ bỏ tiền tố cho giá trị server đã xác nhận là số; field chữ vẫn phải giữ."
           }
         }
       ]
@@ -1167,8 +1167,8 @@
         "vi": "Mô hình quy tắc tưới lồng nhau bằng cây có kiểu, giữ state editor controlled và phẳng khi được, validate trên server, và coi draft, publish và màn diff là lựa chọn sản phẩm rõ ràng."
       },
       "explanation": {
-        "en": "In the garden **example**, the curator edits a watering schedule form builder: show this block when soil moisture is below **example** 30% and the plant is in the greenhouse collection. Interview answers should separate data shape, UI state, validation, and release workflow.\n\nRepresent nested conditions as a small discriminated union: leaf rules compare a field to a number; group nodes use `all` or `any` over child rules. Branch on `rule.kind` before comparing fields so group and leaf logic stay separate. Reject empty `all` or `any` groups in validation so silent true/false defaults do not ship.\n\nKeep builder state controlled: an `<input>` with `value` and no `onChange` cannot be edited. Do not flip the same field between controlled and uncontrolled across renders. For large trees, store rule ids in order and keep rule bodies in a lookup map so you are not cloning deep objects on every keystroke.\n\nHTML constraint validation helps while typing, but the server must still check syntax and meaning. Pair field errors with text: WCAG **3.3.1 Error Identification** (Level A) requires errors to be described in text and associated with the field; it does not require a specific ARIA attribute or inline layout.\n\nDraft versus published versions, side-by-side diff, and a preview of runtime results are design choices this pack does not treat as standards. One reasonable pattern is autosaved draft rows, an explicit publish action that copies to the live configuration, and a preview panel that evaluates sample sensor readings against the draft rules before publish.",
-        "vi": "Trong **ví dụ** vườn, người phụ trách sửa form builder lịch tưới: hiện khối này khi độ ẩm đất dưới **ví dụ** 30% và cây thuộc bộ sưu tập nhà kính. Câu trả lời phỏng vấn nên tách hình dữ liệu, state UI, validation và quy trình phát hành.\n\nBiểu diễn điều kiện lồng nhau bằng union phân biệt nhỏ: rule lá so field với số; node nhóm dùng `all` hoặc `any` trên rule con. Rẽ nhánh theo `rule.kind` trước khi so field để logic nhóm và lá tách bạch. Từ chối nhóm `all` hoặc `any` rỗng khi validate để mặc định true/false im lặng không lên production.\n\nGiữ state builder controlled: `<input>` có `value` mà không `onChange` thì không sửa được. Đừng đổi cùng field giữa controlled và uncontrolled giữa các lần render. Với cây lớn, lưu thứ tự id rule và thân rule trong map tra cứu để không clone object sâu mỗi keystroke.\n\nConstraint validation HTML hỗ trợ khi gõ, nhưng server vẫn phải kiểm tra cú pháp và ngữ nghĩa. Ghép lỗi field với chữ: WCAG **3.3.1 Error Identification** (Level A) yêu cầu mô tả lỗi bằng chữ và gắn với field; không bắt buộc thuộc tính ARIA hay bố cục inline cụ thể.\n\nBản nháp so với bản publish, diff cạnh nhau và preview kết quả runtime là lựa chọn thiết kế, bộ ôn không coi là chuẩn. Một pattern hợp lý là hàng draft autosave, thao tác publish tách bạch chép sang cấu hình live, và panel preview chạy đọc cảm biến mẫu với rule draft trước khi publish."
+        "en": "In the garden **example**, the curator edits a watering schedule form builder: show this block when soil moisture is below **example** 30% and the plant is in the greenhouse collection. Interview answers should separate data shape, UI state, validation and release workflow.\n\nRepresent nested conditions as a small discriminated union: leaf rules compare a field to a number; group nodes use `all` or `any` over child rules. Branch on `rule.kind` before comparing fields so group and leaf logic stay apart. Reject empty `all` or `any` groups in validation so a silent true or false does not ship.\n\nKeep builder state controlled: an `<input>` with `value` and no `onChange` cannot be edited. Do not flip one field between controlled and uncontrolled. For large trees, store rule ids in order and keep rule bodies in a lookup map, which avoids copying deep objects on every keystroke.\n\nHTML constraint validation helps while typing, but the server must still check syntax and meaning. WCAG **3.3.1 Error Identification** (Level A) says that when an input error is automatically detected, the item in error is identified and the error is described in text. It does not require ARIA or an inline layout.\n\nDraft and published versions, side-by-side diff and a result preview are design choices, not standards. One pattern: autosaved draft rows, an explicit publish action that copies to the live configuration, and a panel that runs sample sensor readings against the draft rules.",
+        "vi": "Trong **ví dụ** về khu vườn, người phụ trách sửa form builder cho lịch tưới: hiện khối này khi độ ẩm đất dưới **ví dụ** 30% và cây thuộc bộ sưu tập nhà kính. Khi trả lời phỏng vấn, bạn nên tách cấu trúc dữ liệu, state UI, validation và quy trình phát hành.\n\nBiểu diễn điều kiện lồng nhau bằng một discriminated union nhỏ: rule lá so sánh field với một số; node nhóm dùng `all` hoặc `any` trên các rule con. Rẽ nhánh theo `rule.kind` trước khi so sánh field để logic nhóm và lá tách bạch. Khi validate, từ chối nhóm `all` hoặc `any` rỗng để không ship một giá trị true hay false ngầm định.\n\nGiữ state của builder ở dạng controlled: `<input>` có `value` mà không có `onChange` thì không sửa được. Đừng đổi một field qua lại giữa controlled và uncontrolled. Với cây lớn, lưu thứ tự id của rule và để nội dung rule trong map tra cứu, nhờ vậy không phải copy object sâu mỗi lần gõ phím.\n\nConstraint validation của HTML hỗ trợ khi gõ, nhưng server vẫn phải kiểm tra cú pháp và ngữ nghĩa. WCAG **3.3.1 Error Identification** (Level A) yêu cầu: khi lỗi nhập được tự động phát hiện, phải chỉ ra mục bị lỗi và mô tả lỗi bằng chữ. Tiêu chí này không bắt buộc ARIA hay bố cục inline.\n\nBản nháp và bản publish, diff cạnh nhau và preview kết quả là lựa chọn thiết kế, không phải chuẩn. Một cách làm: autosave các dòng draft, có thao tác publish riêng để chép sang cấu hình live, và một panel chạy số đọc cảm biến mẫu với rule draft."
       },
       "keyPoints": [
         {
@@ -1177,15 +1177,15 @@
         },
         {
           "en": "Controlled inputs need paired `value` and `onChange`; never mix controlled modes on one field.",
-          "vi": "Input controlled cần `value` và `onChange` đi cùng; không trộn chế độ controlled trên một field."
+          "vi": "Input controlled cần `value` và `onChange` đi cùng; đừng đổi một field qua lại giữa hai chế độ."
         },
         {
           "en": "Prefer flat ids plus a lookup map over deeply nested React state for large builders.",
           "vi": "Ưu tiên id phẳng kèm map tra cứu hơn state React lồng sâu cho builder lớn."
         },
         {
-          "en": "Server validates semantics; WCAG 3.3.1 (A) needs text error descriptions tied to fields.",
-          "vi": "Server validate ngữ nghĩa; WCAG 3.3.1 (A) cần mô tả lỗi bằng chữ gắn field."
+          "en": "Server validates semantics; WCAG 3.3.1 (A) needs the item in error identified and described in text.",
+          "vi": "Server validate ngữ nghĩa; WCAG 3.3.1 (A) cần chỉ ra mục bị lỗi và mô tả lỗi bằng chữ."
         },
         {
           "en": "Draft, publish, diff and preview are product decisions, not implied web standards.",
@@ -1196,8 +1196,8 @@
         {
           "lang": "ts",
           "code": {
-            "en": "type Rule =\n  | { kind: 'below' | 'above'; field: string; value: number }\n  | { kind: 'all' | 'any'; rules: Rule[] }\n\nfunction matches(rule: Rule, row: Record<string, number>): boolean {\n  if (rule.kind === 'all') return rule.rules.every((r) => matches(r, row))\n  if (rule.kind === 'any') return rule.rules.some((r) => matches(r, row))\n  const x = row[rule.field]\n  if (x === undefined) return false\n  return rule.kind === 'below' ? x < rule.value : x > rule.value\n}",
-            "vi": "type Rule =\n  | { kind: 'below' | 'above'; field: string; value: number }\n  | { kind: 'all' | 'any'; rules: Rule[] }\n\nfunction matches(rule: Rule, row: Record<string, number>): boolean {\n  if (rule.kind === 'all') return rule.rules.every((r) => matches(r, row))\n  if (rule.kind === 'any') return rule.rules.some((r) => matches(r, row))\n  const x = row[rule.field]\n  if (x === undefined) return false\n  return rule.kind === 'below' ? x < rule.value : x > rule.value\n}"
+            "en": "type Rule =\n  | { kind: 'below' | 'above'; field: string; value: number }\n  | { kind: 'all' | 'any'; rules: Rule[] }\n\nfunction matches(rule: Rule, row: Record<string, number>): boolean {\n  if (rule.kind === 'all')\n    return rule.rules.every((r) => matches(r, row))\n  if (rule.kind === 'any')\n    return rule.rules.some((r) => matches(r, row))\n  const x = row[rule.field]\n  if (x === undefined) return false\n  return rule.kind === 'below' ? x < rule.value : x > rule.value\n}",
+            "vi": "type Rule =\n  | { kind: 'below' | 'above'; field: string; value: number }\n  | { kind: 'all' | 'any'; rules: Rule[] }\n\nfunction matches(rule: Rule, row: Record<string, number>): boolean {\n  if (rule.kind === 'all')\n    return rule.rules.every((r) => matches(r, row))\n  if (rule.kind === 'any')\n    return rule.rules.some((r) => matches(r, row))\n  const x = row[rule.field]\n  if (x === undefined) return false\n  return rule.kind === 'below' ? x < rule.value : x > rule.value\n}"
           }
         }
       ],
@@ -1246,8 +1246,8 @@
             "vi": "WCAG 3.3.1 yêu cầu gì khi publish bị chặn?"
           },
           "answer": {
-            "en": "Identify the error in text and tie it to the field (Level A). It does not mandate a particular attribute, colour cue alone, or automatic fix text.",
-            "vi": "Nhận diện lỗi bằng chữ và gắn với field (Level A). Không bắt buộc thuộc tính cụ thể, chỉ màu, hay chữ gợi ý sửa tự động."
+            "en": "If the error is detected automatically, identify the item in error and describe the error in text (Level A). It does not require a particular attribute or suggested fix text.",
+            "vi": "Nếu lỗi được tự động phát hiện, hãy chỉ ra mục bị lỗi và mô tả lỗi bằng chữ (Level A). Tiêu chí này không bắt buộc thuộc tính cụ thể hay gợi ý cách sửa."
           }
         }
       ]
@@ -1333,7 +1333,7 @@
       "id": "complex-forms",
       "text": {
         "en": "Walk the Rule tree matcher, one controlled field pair, and what WCAG 3.3.1 asks for on publish errors",
-        "vi": "Đi cây Rule matcher, một cặp field controlled, và WCAG 3.3.1 yêu cầu gì khi lỗi publish"
+        "vi": "Giải thích matcher cho cây Rule, một cặp field controlled, và WCAG 3.3.1 yêu cầu gì khi publish bị lỗi"
       }
     }
   ],
